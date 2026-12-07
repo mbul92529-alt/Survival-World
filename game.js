@@ -192,7 +192,7 @@ function updateZombies(dt){for(const z of zombies){if(z.dead)continue;const root
 function updateMissions(){if(missionIndex>=missions.length){$('interactPrompt').classList.add('hidden');return}missions.forEach((item,i)=>{item.marker.visible=i===missionIndex});const m=missions[missionIndex];m.marker.rotation.y+=.5/60;m.marker.position.y=.1+Math.sin(performance.now()*.002)*.12;const d=Math.hypot(player.position.x-m.pos.x,player.position.z-m.pos.z);interactTarget=d<3.4?'mission':null;const canRevive=lila.down&&distXZ(playerRig.root,lilaRig.root)<3.3;const nearPickup=pickups.some(p=>!p.taken&&Math.hypot(player.position.x-p.x,player.position.z-p.z)<3.1);const prompt=$('interactPrompt');prompt.classList.toggle('hidden',!(interactTarget||canRevive||nearPickup));if(interactTarget)prompt.innerHTML='[ E ] <span>AKTIFKAN OBJEKTIF</span>';else if(canRevive)prompt.innerHTML='[ E ] <span>TOLONG LILA</span>';else if(nearPickup)prompt.innerHTML='[ E ] <span>AMBIL PERLENGKAPAN</span>'}
 function updateClock(dt){daySeconds+=dt;const mins=(17+Math.floor(daySeconds*2))%60;const hours=(6+Math.floor((17+daySeconds*2)/60))%12||12;$('clock').textContent=String(hours).padStart(2,'0')+':'+String(mins).padStart(2,'0')+' AM'}
 function drawMinimap(){const c=$('minimap'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='#24352a';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#51513f';ctx.fillRect(20,15,150,115);ctx.strokeStyle='#74745b';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(18,18);ctx.lineTo(80,55);ctx.lineTo(140,70);ctx.lineTo(170,120);ctx.stroke();for(const z of zombies){if(z.dead)continue;const x=(z.root.position.x+75)/150*c.width,y=(z.root.position.z+75)/150*c.height;ctx.fillStyle='#c56b58';ctx.fillRect(x-1.5,y-1.5,3,3)}for(const p of pickups){if(p.taken)continue;ctx.fillStyle='#c1c77a';ctx.fillRect((p.x+75)/150*c.width-1,(p.z+75)/150*c.height-1,3,3)}if(missionIndex<missions.length){const m=missions[missionIndex];ctx.fillStyle='#e6d981';ctx.beginPath();ctx.arc((m.pos.x+75)/150*c.width,(m.pos.z+75)/150*c.height,4,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#f2ead7';ctx.beginPath();ctx.arc((player.position.x+75)/150*c.width,(player.position.z+75)/150*c.height,3.5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dca4c0';ctx.beginPath();ctx.arc((lila.position.x+75)/150*c.width,(lila.position.z+75)/150*c.height,3,0,Math.PI*2);ctx.fill()}
-function update(dt){if(!gameStarted||paused||storyOpen||gameOver||completed)return;updateClock(dt);updatePlayer(dt);updateLila(dt);updateZombies(dt);updateCamera(dt);updateMissions();drawMinimap();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}updateHud()}
+function update(dt){if(!gameStarted||paused||storyOpen||gameOver||completed)return;if(firing)shoot();updateClock(dt);updatePlayer(dt);updateLila(dt);updateZombies(dt);updateCamera(dt);updateMissions();drawMinimap();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}updateHud()}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(gameStarted&&!paused&&!storyOpen&&!gameOver&&!completed)update(dt);renderer.render(scene,camera)}
 function resetGame(){location.reload()}
 function bindEvents(){
@@ -208,6 +208,35 @@ function bindEvents(){
   document.addEventListener('mousemove',e=>{if(pointerLocked){yaw-=e.movementX*.0024;pitch=clamp(pitch+e.movementY*.0018,-.08,.42)}});
   renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){if(!pointerLocked){renderer.domElement.requestPointerLock?.();return}shoot()}});
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+
+  // Touch joystick: maps the stick direction to the existing movement system.
+  const pad=$('movePad'),stick=$('moveStick');let padPointer=null;
+  function movePad(e){
+    const r=pad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+    let dx=e.clientX-cx,dy=e.clientY-cy;const max=r.width*.34,d=Math.hypot(dx,dy);
+    if(d>max){dx=dx/d*max;dy=dy/d*max}
+    stick.style.transform='translate('+dx+'px,'+dy+'px)';
+    const nx=dx/max,ny=dy/max;
+    keys.KeyD=nx>.22;keys.KeyA=nx<-.22;keys.KeyW=ny<-.22;keys.KeyS=ny>.22;
+  }
+  function releasePad(){padPointer=null;stick.style.transform='';keys.KeyW=keys.KeyA=keys.KeyS=keys.KeyD=false}
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e)});
+  pad.addEventListener('pointermove',e=>{if(e.pointerId===padPointer){e.preventDefault();movePad(e)}});
+  pad.addEventListener('pointerup',releasePad);pad.addEventListener('pointercancel',releasePad);
+  const bindHold=(id,down,up)=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');down()});const stop=e=>{e.preventDefault();el.classList.remove('pressed');up&&up()};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',()=>{el.classList.remove('pressed');up&&up()})};
+  bindHold('touchFire',()=>{firing=true;shoot()},()=>{firing=false});
+  bindHold('touchSprint',()=>{keys.ShiftLeft=true},()=>{keys.ShiftLeft=false});
+  $('touchReload').addEventListener('click',reload);
+  $('touchInteract').addEventListener('click',interact);
+  $('touchMed').addEventListener('click',useMedkit);
+  $('touchSwitch').addEventListener('click',()=>setWeapon((weaponIndex+1)%weapons.length));
+
+  // Drag on the 3D view to rotate the third-person camera.
+  let lookPointer=null,lastTouchX=0,lastTouchY=0;
+  renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target.closest('#movePad,.mobile-actions'))return;lookPointer=e.pointerId;lastTouchX=e.clientX;lastTouchY=e.clientY;});
+  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer)return;const dx=e.clientX-lastTouchX,dy=e.clientY-lastTouchY;lastTouchX=e.clientX;lastTouchY=e.clientY;yaw-=dx*.006;pitch=clamp(pitch+dy*.003,-.08,.42);});
+  const endLook=e=>{if(e.pointerId===lookPointer)lookPointer=null};
+  renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
   window.addEventListener('resize',resize);
 }
 
