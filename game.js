@@ -249,8 +249,10 @@ function bindEvents(){
   document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.addEventListener('click',()=>setWeapon(Number(b.dataset.weapon))));
   window.addEventListener('keydown',e=>{
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
-    if((e.code==='Enter'||e.code==='Space')&&!gameStarted){e.preventDefault();beginJourney(e);return}
-    if((e.code==='Enter'||e.code==='Space')&&storyOpen){e.preventDefault();advanceStory();return}
+    // Start and story navigation are handled once by bindStartControls().
+    // Keep this handler focused on gameplay input to avoid calling a
+    // function that is local to bindStartControls().
+    if((e.code==='Enter'||e.code==='Space')&&( !gameStarted || storyOpen ))return;
     keys[e.code]=true;
     if(e.code==='Digit1')setWeapon(0);
     if(e.code==='Digit2')setWeapon(1);
