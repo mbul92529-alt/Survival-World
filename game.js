@@ -137,7 +137,12 @@ function buildWorld(){
   createZombie('brute',39,-25);createZombie('runner',45,-34);createZombie('walker',-7,-4);createZombie('walker',-16,-5);createZombie('runner',46,25);createZombie('walker',-6,43);
 }
 function initRenderer(){
-  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;canvasHost.appendChild(renderer.domElement);
+  const touchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 800;
+  renderer=new THREE.WebGLRenderer({antialias:!touchDevice,alpha:false,powerPreference:'high-performance'});
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchDevice?1.15:1.7));
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=!touchDevice;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;canvasHost.appendChild(renderer.domElement);
   camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);clock=new THREE.Clock();
   scene=new THREE.Scene();
   buildWorld();
@@ -147,7 +152,14 @@ function initRenderer(){
   lilaRig=createHumanoid('lila');scene.add(lilaRig.root);lilaRig.root.position.copy(lila.position);
   resize();updateCamera(1);loadingLabel.classList.add('hidden');
 }
-function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+function resize(){
+  if(!renderer)return;
+  const touchDevice=matchMedia('(pointer: coarse)').matches||innerWidth<800;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchDevice?1.15:1.7));
+  renderer.setSize(innerWidth,innerHeight);
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+}
 function updateCamera(dt){
   const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
   const target=player.position.clone().add(new THREE.Vector3(0,1.35,0)).add(forward.clone().multiplyScalar(1.4));
@@ -223,11 +235,17 @@ function bindEvents(){
   pad.addEventListener('pointerdown',e=>{e.preventDefault();padPointer=e.pointerId;pad.setPointerCapture(e.pointerId);movePad(e)});
   pad.addEventListener('pointermove',e=>{if(e.pointerId===padPointer){e.preventDefault();movePad(e)}});
   pad.addEventListener('pointerup',releasePad);pad.addEventListener('pointercancel',releasePad);
-  const bindHold=(id,down,up)=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('pressed');down()});const stop=e=>{e.preventDefault();el.classList.remove('pressed');up&&up()};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',()=>{el.classList.remove('pressed');up&&up()})};
+  const bindHold=(id,down,up)=>{const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('pressed');down()});const stop=e=>{e.preventDefault();el.classList.remove('pressed');up&&up()};el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',()=>{el.classList.remove('pressed');up&&up()})};
   bindHold('touchFire',()=>{firing=true;shoot()},()=>{firing=false});
   bindHold('touchSprint',()=>{keys.ShiftLeft=true},()=>{keys.ShiftLeft=false});
   $('touchReload').addEventListener('click',reload);
   $('touchInteract').addEventListener('click',interact);
+  $('touchPause').addEventListener('click',()=>{
+    if(!gameStarted||storyOpen||gameOver||completed)return;
+    paused=!paused;
+    $('pausePanel').classList.toggle('hidden',!paused);
+    if(paused&&document.pointerLockElement)document.exitPointerLock();
+  });
   $('touchMed').addEventListener('click',useMedkit);
   $('touchSwitch').addEventListener('click',()=>setWeapon((weaponIndex+1)%weapons.length));
 
@@ -238,6 +256,13 @@ function bindEvents(){
   const endLook=e=>{if(e.pointerId===lookPointer)lookPointer=null};
   renderer.domElement.addEventListener('pointerup',endLook);renderer.domElement.addEventListener('pointercancel',endLook);
   window.addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden&&gameStarted&&!storyOpen&&!gameOver&&!completed){
+      paused=true;
+      $('pausePanel').classList.remove('hidden');
+      if(document.pointerLockElement)document.exitPointerLock();
+    }
+  });
 }
 
 try{initRenderer();bindEvents();updateHud();animate()}catch(err){console.error(err);loadingLabel.textContent='GAGAL MEMUAT 3D. Coba browser terbaru dengan WebGL aktif.';loadingLabel.classList.remove('hidden')}

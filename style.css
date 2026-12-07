@@ -41,3 +41,17 @@
 }
 
 #gameCanvas canvas{touch-action:none}
+
+/* Mobile gameplay polish: safe-area spacing, readable touch targets, no page gestures. */
+html,body,#gameShell{height:100%;height:100dvh;overscroll-behavior:none}
+button{ -webkit-tap-highlight-color:transparent }
+#gameCanvas canvas,#mobileControls,.move-pad,.mobile-actions{touch-action:none}
+@media(pointer:coarse),(max-width:800px){
+  .touch-btn{min-height:44px;font-size:10px}
+  .mobile-actions{gap:7px;bottom:max(18px,env(safe-area-inset-bottom))}
+  .move-pad{bottom:max(18px,env(safe-area-inset-bottom))}
+  .touch-camera-hint{top:48%;right:10px;max-width:112px}
+  .interact-prompt{bottom:calc(19% + env(safe-area-inset-bottom));font-size:10px;white-space:nowrap}
+  .story-box{max-height:78dvh;overflow:auto;padding:20px}
+  .pause-box{max-height:82dvh;overflow:auto;padding:25px}
+}
