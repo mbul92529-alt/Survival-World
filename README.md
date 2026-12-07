@@ -1,28 +1,33 @@
-# SURVIVAL WORLD — Island Expedition
+# SURVIVAL WORLD: OUTBREAK
 
-Prototype survival open-world 2D untuk browser desktop dan ponsel.
+Game survival horror 2D berbasis HTML, CSS, dan JavaScript. Bisa dimainkan di browser laptop dan HP, termasuk melalui GitHub Pages.
 
-## Fitur versi ini
-- Map pulau luas berukuran 6.200 × 4.600 unit.
-- Enam wilayah: Pesisir Barat, Hutan Pinus, Dataran Reruntuhan, Rawa Berkabut, Hutan Timur, Pegunungan Selatan, Teluk Selatan, dan Lembah Tengah.
-- Story mode dengan enam misi utama yang membawa pemain menjelajahi pulau dari sisi barat laut, utara, timur laut, tenggara, selatan, lalu kembali ke dermaga barat daya.
-- Peta mini dan peta pulau besar dengan penanda pemain serta tujuan misi.
-- Zombie, sumber daya, makanan, air, crafting api unggun, dan shelter.
-- Kontrol keyboard/mouse dan kontrol sentuh untuk ponsel.
+## Fitur
+- Pulau luas dengan enam objektif cerita yang mengelilingi peta.
+- Tiga senjata: pistol M9, shotgun, dan rifle M4.
+- Amunisi terbatas, reload, medkit, dan item persediaan.
+- Zombie mengejar dan menyerang pemain.
+- Efek suara tembakan berbeda, suara reload, hit, pickup, dan suara UI menggunakan Web Audio API.
+- Efek gelap/vignette, minimap, peta penuh, serta kontrol sentuh.
+- Tidak membutuhkan server atau instalasi.
 
 ## Cara menjalankan
-Ekstrak ZIP, lalu buka `index.html` di browser modern. Untuk GitHub Pages, unggah `index.html`, `style.css`, dan `game.js` langsung ke root repository.
+1. Ekstrak ZIP.
+2. Buka `index.html` dengan Chrome, Edge, atau Firefox.
+3. Klik **Mulai Permainan**. Browser mengaktifkan audio setelah interaksi pengguna.
+4. Untuk GitHub Pages, unggah `index.html`, `style.css`, `game.js`, dan `README.md` ke root repository.
 
 ## Kontrol
 - WASD / tombol panah: bergerak
-- Mouse: arah serangan
-- Klik / SPACE: menyerang
-- E: interaksi misi atau mengambil item terdekat
-- F: makan
-- G: minum
-- C: membuat api unggun (4 kayu + 2 batu)
-- B: membangun shelter (8 kayu + 2 batu)
-- M: buka/tutup peta pulau
+- Mouse: arah bidik
+- Klik kiri / SPACE: menembak
+- 1 / 2 / 3: ganti senjata
+- R: isi ulang
+- Shift: lari
+- E: ambil item
+- H: gunakan medkit
+- M: buka/tutup peta
+- HP: joystick kiri dan tombol aksi di layar
 
 ## Catatan
-Ini adalah prototype 2D browser. Belum merupakan aplikasi Android/iOS atau versi Godot 3D. Progress misi belum disimpan ke server; memuat ulang halaman akan memulai permainan dari awal.
+Ini adalah prototipe browser 2D bergaya survival horror, bukan remake atau aset resmi Resident Evil. Audio dibuat secara sintetis melalui Web Audio API, sehingga tidak memerlukan file musik atau efek suara eksternal. Untuk versi aplikasi Android/desktop native, proyek perlu dipindahkan atau dibungkus menggunakan engine seperti Godot.
