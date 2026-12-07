@@ -1,6 +1,6 @@
-import * as THREE from 'three';
+let THREE;
 
-(() => {
+(async () => {
 'use strict';
 const $ = (id) => document.getElementById(id);
 const canvasHost = $('gameCanvas');
@@ -298,5 +298,23 @@ function bindEvents(){
   });
 }
 
-try{initRenderer();bindEvents();updateHud();animate()}catch(err){console.error(err);loadingLabel.textContent='GAGAL MEMUAT 3D. Coba browser terbaru dengan WebGL aktif.';loadingLabel.classList.remove('hidden')}
+try{
+  loadingLabel.textContent='MENGHUBUNGKAN ENGINE 3D...';
+  const sources=[
+    'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+    'https://unpkg.com/three@0.170.0/build/three.module.js',
+    'https://esm.sh/three@0.170.0'
+  ];
+  let importError=null;
+  for(const source of sources){
+    try{THREE=await import(source);break}catch(err){importError=err;console.warn('Three.js CDN gagal:',source,err)}
+  }
+  if(!THREE)throw importError||new Error('Semua sumber Three.js gagal dimuat');
+  loadingLabel.textContent='MEMBANGUN PULAU HARAPAN...';
+  initRenderer();bindEvents();updateHud();animate();
+}catch(err){
+  console.error('SURVIVAL WORLD INIT ERROR:',err);
+  loadingLabel.textContent='GAGAL MEMUAT GAME: '+(err&&err.message?err.message:'Periksa koneksi internet dan WebGL');
+  loadingLabel.classList.remove('hidden');
+}
 })();
