@@ -1,31 +1,26 @@
-# SURVIVAL WORLD — MBUL & LILA EDITION
+# SURVIVAL WORLD: THE LAST HOPE
 
-Game survival-horror 2D berbasis HTML Canvas, tanpa build step dan tanpa backend.
+A browser-based 3D third-person survival-horror prototype starring Mbul and Lila.
 
-## Cara menjalankan
-- Buka `index.html` langsung di browser, atau unggah seluruh isi folder ini ke root branch `main` GitHub Pages.
-- Pastikan `index.html`, `style.css`, dan `game.js` berada sejajar di root repository.
+## Deploy to GitHub Pages
+1. Extract this ZIP.
+2. Upload `index.html`, `style.css`, `game.js`, and this `README.md` directly to the repository root (not inside another folder).
+3. Commit the changes to the branch configured for GitHub Pages (usually `main`, folder `/ (root)`).
+4. Open the Pages URL and hard-refresh (Ctrl+F5).
 
-## Cerita
-Mbul dan Lila berusaha keluar dari sebuah pulau yang dilanda wabah. Mereka mencari sinyal radio, menyelidiki desa yang ditinggalkan, menemukan rahasia laboratorium, mengaktifkan pangkalan, menyalakan mercusuar, lalu menuju dermaga evakuasi. Dialog cerita muncul pada awal permainan dan setelah tiap misi.
+## Controls
+- WASD / Arrow keys: move
+- Shift: sprint
+- Mouse: aim camera
+- Left click: fire (click once to lock the mouse if needed)
+- R: reload
+- 1 / 2 / 3: switch weapon
+- H: use medkit
+- E: interact / activate objective / revive Lila
+- Esc: pause
 
-## Fitur
-- Mbul sebagai karakter utama dan Lila sebagai partner AI.
-- Lila mengikuti Mbul dan otomatis membantu menyerang zombie.
-- Tiga tipe infected: walker, runner, dan brute, dengan kecepatan, ketahanan, dan tampilan berbeda.
-- Dialog cerita per bab dan epilog.
-- Senjata pistol, shotgun, rifle, amunisi, medkit, stamina, minimap, dan peta pulau.
-
-## Kontrol desktop
-- WASD / tombol panah: bergerak
-- Mouse: arah bidik
-- Klik kiri / Spasi: menembak
-- Shift: berlari
-- R: isi ulang
-- 1–3: ganti senjata
-- E: ambil item / menolong Lila
-- H: gunakan medkit
-- M: buka/tutup peta
-
-## Catatan
-Semua visual karakter dan infected digambar secara prosedural menggunakan Canvas. Gaya visualnya terinspirasi survival-horror klasik, bukan aset atau model resmi dari Resident Evil.
+## Technical notes
+- Uses Three.js 0.170.0 from jsDelivr CDN via an import map. An internet connection is required when loading the game.
+- Requires a modern browser with WebGL enabled. Desktop keyboard and mouse are recommended.
+- The current release is a playable 3D prototype using procedurally built low-poly 3D characters and environments. It is not yet photorealistic and does not include externally sourced motion-capture or scanned character assets.
+- All game logic and original story dialogue are in `game.js`.
