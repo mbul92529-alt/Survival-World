@@ -64,7 +64,17 @@
     <div id="interactPrompt" class="interact-prompt hidden">[ E ] <span>INTERACT</span></div>
     <div id="loadingLabel" class="loading-label">MEMUAT PULAU HARAPAN...</div>
 
-    <div class="mobile-help">Game ini dioptimalkan untuk keyboard dan mouse. Kontrol sentuh akan ditambahkan pada tahap berikutnya.</div>
+
+    <div id="mobileControls" aria-label="Kontrol permainan layar sentuh">
+      <div id="movePad" class="move-pad"><div class="move-ring"></div><div id="moveStick" class="move-stick"></div><span class="pad-label">MOVE</span></div>
+      <div class="mobile-actions">
+        <button id="touchInteract" class="touch-btn touch-interact">INTERACT</button>
+        <button id="touchFire" class="touch-btn touch-fire">FIRE</button>
+        <div class="touch-row"><button id="touchReload" class="touch-btn">RELOAD</button><button id="touchSprint" class="touch-btn">RUN</button></div>
+        <div class="touch-row"><button id="touchMed" class="touch-btn">MED</button><button id="touchSwitch" class="touch-btn">NEXT GUN</button></div>
+      </div>
+      <div class="touch-camera-hint">GESER AREA KANAN UNTUK MENGARAHKAN KAMERA</div>
+    </div>
   </main>
   <script type="module" src="game.js"></script>
 </body>
