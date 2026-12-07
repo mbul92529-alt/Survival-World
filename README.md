@@ -1,35 +1,31 @@
-# SURVIVAL WORLD: OUTBREAK — MBUL & LILA EDITION
+# SURVIVAL WORLD — MBUL & LILA EDITION
 
-Game survival horror 2D berbasis HTML, CSS, dan JavaScript. Dapat dimainkan di browser laptop maupun HP dan di-host melalui GitHub Pages.
-
-## Fitur
-- Pulau luas dengan enam objektif cerita.
-- Dua karakter manusia: Mbul sebagai karakter utama dan Lila sebagai partner AI.
-- Lila mengikuti Mbul, menjaga jarak, dan otomatis menembak zombie di dekatnya.
-- Zombie dapat mengejar Mbul maupun Lila.
-- Lila memiliki bar kesehatan sendiri; jika tumbang, dekati Lila dan tekan **E** untuk menolongnya.
-- Tiga senjata: pistol M9, shotgun, dan rifle M4.
-- Amunisi terbatas, reload, medkit, dan item persediaan.
-- Efek suara sintetis, efek gelap/vignette, minimap, peta penuh, dan kontrol sentuh.
-- Tidak membutuhkan server atau instalasi.
+Game survival-horror 2D berbasis HTML Canvas, tanpa build step dan tanpa backend.
 
 ## Cara menjalankan
-1. Ekstrak ZIP.
-2. Buka `index.html` dengan Chrome, Edge, atau Firefox.
-3. Klik **Mulai Permainan**.
-4. Untuk GitHub Pages, unggah isi folder ini ke root repository.
+- Buka `index.html` langsung di browser, atau unggah seluruh isi folder ini ke root branch `main` GitHub Pages.
+- Pastikan `index.html`, `style.css`, dan `game.js` berada sejajar di root repository.
 
-## Kontrol
+## Cerita
+Mbul dan Lila berusaha keluar dari sebuah pulau yang dilanda wabah. Mereka mencari sinyal radio, menyelidiki desa yang ditinggalkan, menemukan rahasia laboratorium, mengaktifkan pangkalan, menyalakan mercusuar, lalu menuju dermaga evakuasi. Dialog cerita muncul pada awal permainan dan setelah tiap misi.
+
+## Fitur
+- Mbul sebagai karakter utama dan Lila sebagai partner AI.
+- Lila mengikuti Mbul dan otomatis membantu menyerang zombie.
+- Tiga tipe infected: walker, runner, dan brute, dengan kecepatan, ketahanan, dan tampilan berbeda.
+- Dialog cerita per bab dan epilog.
+- Senjata pistol, shotgun, rifle, amunisi, medkit, stamina, minimap, dan peta pulau.
+
+## Kontrol desktop
 - WASD / tombol panah: bergerak
 - Mouse: arah bidik
-- Klik kiri / SPACE: menembak
-- 1 / 2 / 3: ganti senjata
+- Klik kiri / Spasi: menembak
+- Shift: berlari
 - R: isi ulang
-- Shift: lari
-- E: ambil item / menolong Lila saat dekat
+- 1–3: ganti senjata
+- E: ambil item / menolong Lila
 - H: gunakan medkit
 - M: buka/tutup peta
-- HP: joystick kiri dan tombol aksi di layar
 
 ## Catatan
-Ini adalah prototipe browser 2D bergaya survival horror. Karakter Mbul dan Lila digambar langsung dengan Canvas, bukan aset foto atau model 3D.
+Semua visual karakter dan infected digambar secara prosedural menggunakan Canvas. Gaya visualnya terinspirasi survival-horror klasik, bukan aset atau model resmi dari Resident Evil.

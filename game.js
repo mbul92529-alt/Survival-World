@@ -17,9 +17,9 @@ const weapons=[
 ];
 let weaponIndex=0,lastShot=0,reloading=false,reloadTimer=0,gameStarted=false,soundOn=true,audio=null;
 let keys={},mouse={x:vw/2,y:vh/2,down:false},joy={x:0,y:0},camera={x:0,y:0};
-let zombies=[],pickups=[],bullets=[],particles=[],missionIndex=0,dayTime=0,toastTimer=0,worldMapOpen=false;
+let zombies=[],pickups=[],bullets=[],particles=[],missionIndex=0,dayTime=0,toastTimer=0,worldMapOpen=false,storyOpen=false,storyChapter=0,storyLine=0,gameComplete=false;
 const missions=[
- {name:"Pos Darurat Barat",x:440,y:420,desc:"Cari radio darurat di pesisir barat."},
+ {name:"Pos Darurat Barat",x:1050,y:720,desc:"Cari radio darurat di pesisir barat."},
  {name:"Desa Akar",x:3050,y:500,desc:"Periksa rumah-rumah dan cari catatan warga."},
  {name:"Laboratorium Rawa",x:5500,y:1250,desc:"Temukan sampel antivirus di laboratorium."},
  {name:"Pangkalan Garuda",x:5500,y:3600,desc:"Aktifkan pemancar militer."},
@@ -45,7 +45,10 @@ function initWorld(){
  for(let i=0;i<38;i++){let x=rand(180,W-180),y=rand(180,H-180);zombies.push(makeZombie(x,y))}
  for(let i=0;i<65;i++){let x=rand(150,W-150),y=rand(150,H-150);let r=Math.random();pickups.push({x,y,type:r<.35?"ammo":r<.57?"food":r<.78?"water":r<.9?"medkit":"scrap",taken:false})}
 }
-function makeZombie(x,y){return{x,y,r:16,hp:70,speed:rand(.55,1.05),attack:0,stun:0,dead:false,phase:rand(0,6)}}
+function makeZombie(x,y){
+ const roll=Math.random(),type=roll<.16?"runner":roll<.29?"brute":"walker";
+ return{x,y,r:type==="brute"?21:type==="runner"?13:16,hp:type==="brute"?150:type==="runner"?48:82,speed:type==="brute"?rand(.38,.55):type==="runner"?rand(1.25,1.65):rand(.58,.9),attack:0,stun:0,dead:false,phase:rand(0,6),walk:rand(0,6),type,skin:["#78806a","#92917a","#626d5c","#a18b76"][Math.floor(Math.random()*4)],shirt:["#4d5143","#5b3e3b","#394b46","#6b5548"][Math.floor(Math.random()*4)],pants:["#333a32","#4a4038","#3b4140"][Math.floor(Math.random()*3)],blood:rand(.2,1)}
+}
 initWorld();
 function initAudio(){if(!soundOn)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(e){}}
 function tone(freq,duration,type="sine",volume=.04,slide=0){if(!soundOn)return;initAudio();if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,audio.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),audio.currentTime+duration);g.gain.setValueAtTime(volume,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+duration)}
@@ -71,11 +74,12 @@ function collect(){
  if(near.type==="scrap"){weapons[2].reserve+=8;showToast("KOMPONEN DAN PELURU DITEMUKAN")}
  tone(760,.08,"sine",.035);updateHud()
 }
-function updateHud(){let w=currentWeapon();document.getElementById("healthBar").style.width=player.hp+"%";document.getElementById("healthNum").textContent=Math.ceil(player.hp);document.getElementById("staminaBar").style.width=player.stamina+"%";document.getElementById("staminaNum").textContent=Math.ceil(player.stamina);document.getElementById("weaponName").textContent=w.name;document.getElementById("ammoNow").textContent=w.ammo;document.getElementById("ammoReserve").textContent=w.reserve;document.getElementById("medkitCount").textContent=player.medkits;document.getElementById("missionText").textContent=missions[missionIndex].name;document.getElementById("objectiveText").textContent=missions[missionIndex].desc;
+function updateHud(){let w=currentWeapon(),activeMission=missions[Math.min(missionIndex,missions.length-1)];document.getElementById("healthBar").style.width=player.hp+"%";document.getElementById("healthNum").textContent=Math.ceil(player.hp);document.getElementById("staminaBar").style.width=player.stamina+"%";document.getElementById("staminaNum").textContent=Math.ceil(player.stamina);document.getElementById("weaponName").textContent=w.name;document.getElementById("ammoNow").textContent=w.ammo;document.getElementById("ammoReserve").textContent=w.reserve;document.getElementById("medkitCount").textContent=player.medkits;document.getElementById("missionText").textContent=missionIndex>=missions.length?"EVAKUASI SELESAI":activeMission.name;document.getElementById("objectiveText").textContent=missionIndex>=missions.length?"Mbul dan Lila berhasil menyelesaikan perjalanan.":activeMission.desc;
  const lp=document.getElementById("lilaHealthBar"),ln=document.getElementById("lilaHealthNum");
  if(lp)lp.style.width=Math.max(0,partner.hp)+"%";if(ln)ln.textContent=Math.ceil(Math.max(0,partner.hp));
 }
 function update(dt){
+ if(storyOpen||gameComplete)return;
  dayTime+=dt*.000035;document.getElementById("clock").textContent=String(6+Math.floor(dayTime*24)%24).padStart(2,"0")+":"+String(Math.floor(dayTime*1440)%60).padStart(2,"0");
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let mag=Math.hypot(dx,dy)||1;dx/=mag;dy/=mag;
  let sprint=keys.shift&&player.stamina>0;if(sprint){player.stamina=Math.max(0,player.stamina-.045*dt); }else player.stamina=Math.min(100,player.stamina+.018*dt);
@@ -94,6 +98,8 @@ function update(dt){
    partner.x=Math.max(25,Math.min(W-25,partner.x));partner.y=Math.max(25,Math.min(H-25,partner.y));
  }
  for(let z of zombies){if(z.dead)continue;
+   z.walk+=dt*.009;
+   if(z.stun>0){z.stun-=dt;continue;}
    let dp=dist(z,player),dl=partner.down?999:dist(z,partner),target=dl<dp?partner:player,d=Math.min(dp,dl);
    if(d<650){let a=Math.atan2(target.y-z.y,target.x-z.x);z.x+=Math.cos(a)*z.speed*dt/16.67;z.y+=Math.sin(a)*z.speed*dt/16.67;
      if(d<38&&z.attack<=0&&target.invuln<=0){target.hp=Math.max(0,target.hp-9);target.invuln=850;z.attack=900;tone(65,.18,"sawtooth",.08,-30);noise(.12,.08,500);
@@ -117,7 +123,11 @@ function update(dt){
  if(player.invuln>0)player.invuln-=dt;if(partner.invuln>0)partner.invuln-=dt;
  for(let b of bullets){b.x+=b.vx*dt/16.67;b.y+=b.vy*dt/16.67;b.life-=dt/16.67;for(let z of zombies){if(z.dead||b.hit.includes(z))continue;if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+4){z.hp-=b.damage;b.hit.push(z);z.stun=100;if(z.hp<=0){z.dead=true;tone(90,.16,"sawtooth",.04,-40);for(let i=0;i<7;i++)particles.push({x:z.x,y:z.y,vx:rand(-2,2),vy:rand(-2,2),life:24,color:"#813f35",size:rand(2,5)})}break}}}
  bullets=bullets.filter(b=>b.life>0);for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.life--}particles=particles.filter(p=>p.life>0);
- if(dist(player,missions[missionIndex])<85){showToast("OBJEKTIF SELESAI: "+missions[missionIndex].name.toUpperCase());missionIndex++;if(missionIndex>=missions.length){missionIndex=missions.length-1;showToast("EVAKUASI BERHASIL! KAMU SELAMAT.");}updateHud()}
+ if(missionIndex<missions.length&&dist(player,missions[missionIndex])<85){
+   const completed=missionIndex;missionIndex++;
+   showStory(completed+1);
+   updateHud();
+ }
  if(toastTimer>0&&--toastTimer===0)document.getElementById("toast").classList.remove("show");
  if(player.hp<=0){player.hp=0;document.getElementById("startScreen").style.display="grid";document.querySelector(".start-card h1").innerHTML="YOU ARE<br><span>INFECTED</span>";document.querySelector(".intro").textContent="Kamu telah tumbang. Muat ulang halaman untuk mencoba lagi.";document.getElementById("startBtn").textContent="MUAT ULANG";gameStarted=false}
 }
@@ -131,7 +141,7 @@ function drawWorld(){
  for(let d of decor){if(d.x<camera.x-50||d.x>camera.x+vw+50||d.y<camera.y-50||d.y>camera.y+vh+50)continue;drawTree(d)}
  for(let o of obstacles){if(o.x<camera.x-70||o.x>camera.x+vw+70||o.y<camera.y-70||o.y>camera.y+vh+70)continue;ctx.fillStyle=o.type==="tree"?"#18291d":"#4a5145";ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#81906b55";ctx.stroke()}
  // mission marker
- let m=missions[missionIndex];ctx.strokeStyle="#e4d779";ctx.lineWidth=3;ctx.beginPath();ctx.arc(m.x,m.y,27+Math.sin(performance.now()/250)*5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f0df82";ctx.font="bold 13px Arial";ctx.fillText("TUJUAN",m.x-27,m.y-40);
+ if(missionIndex<missions.length){let m=missions[missionIndex];ctx.strokeStyle="#e4d779";ctx.lineWidth=3;ctx.beginPath();ctx.arc(m.x,m.y,27+Math.sin(performance.now()/250)*5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#f0df82";ctx.font="bold 13px Arial";ctx.fillText("TUJUAN",m.x-27,m.y-40);}
  for(let p of pickups){if(p.taken||p.x<camera.x-30||p.x>camera.x+vw+30||p.y<camera.y-30||p.y>camera.y+vh+30)continue;let colors={ammo:"#d4c66c",food:"#83b96f",water:"#73b7d0",medkit:"#d76d61",scrap:"#b0a68a"};ctx.fillStyle=colors[p.type];ctx.fillRect(p.x-7,p.y-7,14,14);ctx.strokeStyle="#111";ctx.strokeRect(p.x-7,p.y-7,14,14)}
  for(let b of bullets){ctx.fillStyle="#f4df9a";ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill()}
  for(let z of zombies){if(z.dead||z.x<camera.x-40||z.x>camera.x+vw+40||z.y<camera.y-40||z.y>camera.y+vh+40)continue;drawZombie(z)}
@@ -142,7 +152,31 @@ function drawWorld(){
  let night=(Math.sin(dayTime*Math.PI*2)-.15)*.10;if(night>0){ctx.fillStyle=`rgba(4,10,20,${night})`;ctx.fillRect(0,0,vw,vh)}
 }
 function drawTree(d){ctx.fillStyle="#18271d";ctx.beginPath();ctx.arc(d.x+4,d.y+7,d.r,0,7);ctx.fill();ctx.fillStyle=d.type==="tree"?"#496047":"#68705d";ctx.beginPath();ctx.arc(d.x,d.y,d.r*.8,0,7);ctx.fill();ctx.fillStyle="#87906a55";ctx.beginPath();ctx.arc(d.x-d.r*.25,d.y-d.r*.3,d.r*.25,0,7);ctx.fill()}
-function drawZombie(z){ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.atan2(player.y-z.y,player.x-z.x));ctx.fillStyle="#101510";ctx.beginPath();ctx.ellipse(2,8,13,17,0,0,7);ctx.fill();ctx.fillStyle="#62705a";ctx.beginPath();ctx.arc(0,-8,11,0,7);ctx.fill();ctx.fillStyle="#a33e35";ctx.fillRect(4,-11,3,3);ctx.fillRect(4,-5,3,3);ctx.strokeStyle="#1a2119";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-19,12);ctx.moveTo(8,1);ctx.lineTo(18,12);ctx.stroke();ctx.restore()}
+function drawZombie(z){
+ ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.atan2(player.y-z.y,player.x-z.x));
+ const swing=Math.sin(z.walk)*(z.type==="runner"?5:2.5),scale=z.type==="brute"?1.22:z.type==="runner"?.88:1;
+ ctx.scale(scale,scale);
+ // Ground shadow and dragging legs
+ ctx.fillStyle="#080b08a8";ctx.beginPath();ctx.ellipse(1,9,18,22,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=z.pants;ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(-6,8);ctx.lineTo(-9+swing,22);ctx.moveTo(6,8);ctx.lineTo(9-swing,22);ctx.stroke();
+ ctx.strokeStyle="#25251f";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-9+swing,21);ctx.lineTo(-14+swing,24);ctx.moveTo(9-swing,21);ctx.lineTo(14-swing,24);ctx.stroke();
+ // Torn human torso, jacket and exposed wounds
+ ctx.fillStyle=z.shirt;ctx.beginPath();ctx.ellipse(0,2,12,17,.08,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#22251e";ctx.fillRect(-9,-2,5,11);ctx.fillRect(5,3,5,9);
+ ctx.fillStyle="#6f2925";ctx.beginPath();ctx.ellipse(-5,2,3,5,-.3,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(5,8,2.5,0,Math.PI*2);ctx.fill();
+ // Reaching, uneven arms
+ ctx.strokeStyle=z.skin;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(-17,-12+swing);ctx.lineTo(-22,-7+swing);ctx.moveTo(9,-7);ctx.lineTo(17,-15-swing);ctx.lineTo(22,-11-swing);ctx.stroke();
+ ctx.strokeStyle="#3c3029";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-22,-7+swing);ctx.lineTo(-25,-4+swing);ctx.moveTo(22,-11-swing);ctx.lineTo(25,-8-swing);ctx.stroke();
+ // Neck and decomposed face
+ ctx.fillStyle=z.skin;ctx.fillRect(-4,-15,8,8);ctx.beginPath();ctx.ellipse(0,-20,9,10,.1,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#29241e";ctx.beginPath();ctx.arc(-3,-22,2,0,Math.PI*2);ctx.arc(4,-22,2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#c94d3f";ctx.beginPath();ctx.arc(-3,-22,1,0,Math.PI*2);ctx.arc(4,-22,1,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#351b19";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-3,-15);ctx.lineTo(3,-14);ctx.stroke();
+ ctx.fillStyle="#292820";ctx.beginPath();ctx.arc(-1,-27,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-25,4,7);
+ if(z.type==="runner"){ctx.strokeStyle="#a94a3d";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-7,-10);ctx.lineTo(-13,-14);ctx.stroke()}
+ if(z.type==="brute"){ctx.fillStyle="#5d342d";ctx.fillRect(-12,-4,5,10);ctx.fillRect(7,-10,5,13)}
+ ctx.restore();
+}
 function drawCharacter(ch,name){
  if(name==="LILA"&&ch.down){
    ctx.save();ctx.translate(ch.x,ch.y);ctx.rotate(-.45);ctx.fillStyle="#29352c";ctx.beginPath();ctx.ellipse(0,5,20,11,0,0,Math.PI*2);ctx.fill();
@@ -178,12 +212,32 @@ function drawCharacter(ch,name){
  if(ch.invuln>0){ctx.strokeStyle="#e18b86";ctx.lineWidth=2;ctx.beginPath();ctx.arc(ch.x,ch.y,26,0,Math.PI*2);ctx.stroke()}
  ctx.restore();
 }
-function drawMini(){mctx.clearRect(0,0,180,132);mctx.fillStyle="#263b2c";mctx.fillRect(0,0,180,132);for(let r of regions){mctx.fillStyle=r.c;mctx.fillRect(r.x/W*180,r.y/H*132,r.w/W*180,r.h/H*132)}for(let z of zombies){if(!z.dead){mctx.fillStyle="#d46a55";mctx.fillRect(z.x/W*180-1,z.y/H*132-1,3,3)}}let m=missions[missionIndex];mctx.fillStyle="#f3df7c";mctx.beginPath();mctx.arc(m.x/W*180,m.y/H*132,4,0,7);mctx.fill();mctx.fillStyle="#f3f3e8";mctx.beginPath();mctx.arc(player.x/W*180,player.y/H*132,3,0,7);mctx.fill();mctx.fillStyle="#e6a9c7";mctx.beginPath();mctx.arc(partner.x/W*180,partner.y/H*132,3,0,7);mctx.fill();mctx.strokeStyle="#b7c18a";mctx.strokeRect(camera.x/W*180,camera.y/H*132,vw/W*180,vh/H*132)}
+function drawMini(){mctx.clearRect(0,0,180,132);mctx.fillStyle="#263b2c";mctx.fillRect(0,0,180,132);for(let r of regions){mctx.fillStyle=r.c;mctx.fillRect(r.x/W*180,r.y/H*132,r.w/W*180,r.h/H*132)}for(let z of zombies){if(!z.dead){mctx.fillStyle="#d46a55";mctx.fillRect(z.x/W*180-1,z.y/H*132-1,3,3)}}if(missionIndex<missions.length){let m=missions[missionIndex];mctx.fillStyle="#f3df7c";mctx.beginPath();mctx.arc(m.x/W*180,m.y/H*132,4,0,7);mctx.fill();}mctx.fillStyle="#f3f3e8";mctx.beginPath();mctx.arc(player.x/W*180,player.y/H*132,3,0,7);mctx.fill();mctx.fillStyle="#e6a9c7";mctx.beginPath();mctx.arc(partner.x/W*180,partner.y/H*132,3,0,7);mctx.fill();mctx.strokeStyle="#b7c18a";mctx.strokeRect(camera.x/W*180,camera.y/H*132,vw/W*180,vh/H*132)}
 function drawFullMap(){mapCtx.fillStyle="#17271d";mapCtx.fillRect(0,0,900,620);for(let r of regions){mapCtx.fillStyle=r.c;mapCtx.fillRect(r.x/W*900,r.y/H*620,r.w/W*900,r.h/H*620);mapCtx.fillStyle="#d5d5a0";mapCtx.font="bold 12px Arial";mapCtx.fillText(r.name,r.x/W*900+15,r.y/H*620+24)}mapCtx.strokeStyle="#a5a080";mapCtx.lineWidth=8;mapCtx.beginPath();mapCtx.moveTo(450/W*900,420/H*620);mapCtx.bezierCurveTo(1500/W*900,900/H*620,1700/W*900,250/H*620,3050/W*900,500/H*620);mapCtx.bezierCurveTo(4200/W*900,650/H*620,4400/W*900,950/H*620,5500/W*900,1250/H*620);mapCtx.bezierCurveTo(5900/W*900,2300/H*620,5100/W*900,2800/H*620,5500/W*900,3600/H*620);mapCtx.bezierCurveTo(4300/W*900,4100/H*620,4000/W*900,4300/H*620,3100/W*900,4200/H*620);mapCtx.bezierCurveTo(1800/W*900,3900/H*620,1400/W*900,3700/H*620,450/W*900,3600/H*620);mapCtx.stroke();missions.forEach((m,i)=>{mapCtx.fillStyle=i===missionIndex?"#f6e27d":"#d0d4bd";mapCtx.beginPath();mapCtx.arc(m.x/W*900,m.y/H*620,i===missionIndex?9:6,0,7);mapCtx.fill();mapCtx.fillStyle="#fff";mapCtx.font="11px Arial";mapCtx.fillText((i+1)+". "+m.name,m.x/W*900+10,m.y/H*620-10)});mapCtx.fillStyle="#fff";mapCtx.beginPath();mapCtx.arc(player.x/W*900,player.y/H*620,6,0,7);mapCtx.fill();
  mapCtx.fillStyle="#e7a8c6";mapCtx.beginPath();mapCtx.arc(partner.x/W*900,partner.y/H*620,5,0,7);mapCtx.fill()}
+const storyChapters=[
+ {title:"PROLOG — MALAM KETIKA SEMUANYA BERUBAH",lines:[
+  ["MBUL","Lila! Bangun! Sirene itu... ada yang menyerang kota!"],["LILA","Apa yang terjadi? Kenapa semua orang berlari?"],["MBUL","Kita harus keluar dari pulau ini. Tetap dekat denganku, jangan sampai terpisah."],["LILA","Aku ikut. Kita cari radio atau siapa pun yang masih hidup."]]},
+ {title:"BAB 1 — SINYAL DARI PESISIR BARAT",lines:[
+  ["LILA","Radio ini masih menyala, tapi sinyalnya lemah."],["MBUL","Ada suara seseorang. Katanya, desa di utara punya catatan tentang awal wabah."],["LILA","Kalau begitu kita ke sana. Tapi lihat... mereka bukan orang sakit biasa."]]},
+ {title:"BAB 2 — DESA YANG TERKUNCI",lines:[
+  ["MBUL","Pintu-pintunya dikunci dari luar. Sepertinya warga mencoba menahan sesuatu di dalam."],["LILA","Aku menemukan jurnal. Mereka menyebut fasilitas penelitian di rawa."],["MBUL","Kita cari laboratorium itu. Mungkin ada jawaban dan obatnya."]]},
+ {title:"BAB 3 — RAHASIA LABORATORIUM",lines:[
+  ["LILA","Sampel ini bisa jadi kunci antivirus. Tapi mereka melakukan eksperimen pada manusia..."],["MBUL","Kita tidak bisa mengubah masa lalu. Kita hanya bisa menghentikan wabah ini."],["LILA","Aku dengar suara dari lorong. Mbul, bersiaplah!"]]},
+ {title:"BAB 4 — PANGGILAN TERAKHIR",lines:[
+  ["MBUL","Pangkalan ini kosong. Hanya ada pesan bahwa evakuasi dipindahkan ke mercusuar."],["LILA","Mereka meninggalkan kendaraan dan persediaan. Ambil yang kita perlukan."],["MBUL","Kita sudah sejauh ini. Aku tidak akan meninggalkanmu, Lila."]]},
+ {title:"BAB 5 — CAHAYA DI TENGAH KABUT",lines:[
+  ["LILA","Mercusuar menyala! Kalau ada kapal, mereka akan melihat sinyal kita."],["MBUL","Tapi gerombolan itu menuju ke sini. Kita harus membuka jalan ke dermaga."],["LILA","Aku di belakangmu. Jangan berhenti!"]]},
+ {title:"EPILOG — KITA SELAMAT BERSAMA",lines:[
+  ["MBUL","Kapal itu melihat sinyal kita. Kita berhasil, Lila."],["LILA","Kita kehilangan banyak hal... tapi kita masih bersama."],["MBUL","Perjalanan ini belum tentu berakhir. Selama kita bersama, kita masih punya harapan."],["NARATOR","Mbul dan Lila meninggalkan pulau terinfeksi. Di kejauhan, lampu kota lain mulai padam..."]]} 
+];
+function showStory(chapter){storyChapter=Math.max(0,Math.min(chapter,storyChapters.length-1));storyLine=0;storyOpen=true;renderStory()}
+function renderStory(){const chapter=storyChapters[storyChapter],line=chapter.lines[storyLine];document.getElementById("storyChapter").textContent=chapter.title;document.getElementById("storySpeaker").textContent=line[0];document.getElementById("storyText").textContent=line[1];document.getElementById("storyNext").textContent=storyLine===chapter.lines.length-1?(storyChapter===storyChapters.length-1?"TAMAT":"LANJUTKAN PERJALANAN"):"LANJUT";document.getElementById("storyPanel").classList.remove("hidden")}
+function advanceStory(){const chapter=storyChapters[storyChapter];if(storyLine<chapter.lines.length-1){storyLine++;renderStory();return}document.getElementById("storyPanel").classList.add("hidden");storyOpen=false;if(storyChapter===storyChapters.length-1){gameComplete=true;document.getElementById("startScreen").style.display="grid";document.querySelector(".start-card h1").innerHTML="SURVIVAL<br><span>COMPLETE</span>";document.querySelector(".intro").textContent="Mbul dan Lila berhasil keluar dari pulau. Terima kasih sudah memainkan perjalanan mereka.";document.getElementById("startBtn").textContent="MAIN LAGI";gameStarted=false;return}if(storyChapter===0)showToast("BAB 1 DIMULAI — CARI SINYAL RADIO");else showToast("TUJUAN BARU TERSEDIA — IKUTI PENANDA KUNING")}
 let last=performance.now();function loop(now){let dt=Math.min(40,now-last);last=now;if(gameStarted){update(dt);drawWorld();drawMini();if(worldMapOpen)drawFullMap()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
-function start(){initAudio();document.getElementById("startScreen").style.display="none";gameStarted=true;showToast("BERTAHAN HIDUP. JANGAN HABISKAN PELURU.");updateHud()}
-document.getElementById("startBtn").addEventListener("click",()=>{if(!gameStarted&&player.hp<=0)location.reload();start()});
+function start(){initAudio();document.getElementById("startScreen").style.display="none";gameStarted=true;showToast("BERTAHAN HIDUP. LINDUNGI LILA.");updateHud();if(missionIndex===0&&dayTime===0)showStory(0)}
+document.getElementById("startBtn").addEventListener("click",()=>{if(gameComplete||(!gameStarted&&player.hp<=0))location.reload();start()});
+document.getElementById("storyNext").addEventListener("click",advanceStory);
 document.getElementById("soundBtn").addEventListener("click",e=>{soundOn=!soundOn;e.target.textContent="SUARA: "+(soundOn?"AKTIF":"NONAKTIF");if(soundOn)initAudio()});
 addEventListener("keydown",e=>{let k=e.key.toLowerCase();keys[k]=true;if(k>="1"&&k<="3")setWeapon(+k-1);if(k==="r")reload();if(k==="e")collect();if(k==="h")useMedkit();if(k==="m"){worldMapOpen=!worldMapOpen;document.getElementById("bigMap").classList.toggle("hidden",!worldMapOpen)}if(k===" "){e.preventDefault();shoot()}});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
