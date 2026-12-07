@@ -208,9 +208,9 @@ function update(dt){if(!gameStarted||paused||storyOpen||gameOver||completed)retu
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(gameStarted&&!paused&&!storyOpen&&!gameOver&&!completed)update(dt);renderer.render(scene,camera)}
 function resetGame(){location.reload()}
 function bindEvents(){
-  $('startBtn').addEventListener('click',()=>{gameStarted=true;$('startScreen').classList.add('hidden');showStory(0);tone(440,.12,'sine',.025);renderer.domElement.requestPointerLock?.()});
+  $('startBtn').addEventListener('click',(e)=>{e.preventDefault();gameStarted=true;$('startScreen').classList.add('hidden');showStory(0);tone(440,.12,'sine',.025)});
   $('storyNext').addEventListener('click',advanceStory);
-  $('resumeBtn').addEventListener('click',()=>{paused=false;$('pausePanel').classList.add('hidden');renderer.domElement.requestPointerLock?.()});
+  $('resumeBtn').addEventListener('click',(e)=>{e.preventDefault();paused=false;$('pausePanel').classList.add('hidden')});
   $('restartBtn').addEventListener('click',resetGame);$('retryBtn').addEventListener('click',resetGame);$('playAgainBtn').addEventListener('click',resetGame);
   $('medkitBtn').addEventListener('click',useMedkit);
   document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.addEventListener('click',()=>setWeapon(Number(b.dataset.weapon))));
