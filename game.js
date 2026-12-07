@@ -224,7 +224,9 @@ function update(dt){if(!gameStarted||paused||storyOpen||gameOver||completed)retu
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(gameStarted&&!paused&&!storyOpen&&!gameOver&&!completed)update(dt);renderer.render(scene,camera)}
 function resetGame(){location.reload()}
 function bindEvents(){
-  $('startBtn').addEventListener('click',(e)=>{e.preventDefault();gameStarted=true;$('startScreen').classList.add('hidden');showStory(0);tone(440,.12,'sine',.025)});
+  const beginJourney=(e)=>{if(e){e.preventDefault();e.stopPropagation()}if(gameStarted)return;gameStarted=true;$('startScreen').classList.add('hidden');$('loadingLabel').classList.add('hidden');showStory(0);tone(440,.12,'sine',.025)};
+  $('startBtn').addEventListener('click',beginJourney);
+  $('startBtn').addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginJourney(e)});
   $('storyNext').addEventListener('click',advanceStory);
   $('resumeBtn').addEventListener('click',(e)=>{e.preventDefault();paused=false;$('pausePanel').classList.add('hidden')});
   $('restartBtn').addEventListener('click',resetGame);$('retryBtn').addEventListener('click',resetGame);$('playAgainBtn').addEventListener('click',resetGame);
@@ -232,6 +234,7 @@ function bindEvents(){
   document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.addEventListener('click',()=>setWeapon(Number(b.dataset.weapon))));
   window.addEventListener('keydown',e=>{
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+    if((e.code==='Enter'||e.code==='Space')&&!gameStarted){e.preventDefault();beginJourney(e);return}
     if((e.code==='Enter'||e.code==='Space')&&storyOpen){e.preventDefault();advanceStory();return}
     keys[e.code]=true;
     if(e.code==='Digit1')setWeapon(0);
