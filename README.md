@@ -1,21 +1,23 @@
-# SURVIVAL WORLD: OUTBREAK
+# SURVIVAL WORLD: OUTBREAK — MBUL & LILA EDITION
 
-Game survival horror 2D berbasis HTML, CSS, dan JavaScript. Bisa dimainkan di browser laptop dan HP, termasuk melalui GitHub Pages.
+Game survival horror 2D berbasis HTML, CSS, dan JavaScript. Dapat dimainkan di browser laptop maupun HP dan di-host melalui GitHub Pages.
 
 ## Fitur
-- Pulau luas dengan enam objektif cerita yang mengelilingi peta.
+- Pulau luas dengan enam objektif cerita.
+- Dua karakter manusia: Mbul sebagai karakter utama dan Lila sebagai partner AI.
+- Lila mengikuti Mbul, menjaga jarak, dan otomatis menembak zombie di dekatnya.
+- Zombie dapat mengejar Mbul maupun Lila.
+- Lila memiliki bar kesehatan sendiri; jika tumbang, dekati Lila dan tekan **E** untuk menolongnya.
 - Tiga senjata: pistol M9, shotgun, dan rifle M4.
 - Amunisi terbatas, reload, medkit, dan item persediaan.
-- Zombie mengejar dan menyerang pemain.
-- Efek suara tembakan berbeda, suara reload, hit, pickup, dan suara UI menggunakan Web Audio API.
-- Efek gelap/vignette, minimap, peta penuh, serta kontrol sentuh.
+- Efek suara sintetis, efek gelap/vignette, minimap, peta penuh, dan kontrol sentuh.
 - Tidak membutuhkan server atau instalasi.
 
 ## Cara menjalankan
 1. Ekstrak ZIP.
 2. Buka `index.html` dengan Chrome, Edge, atau Firefox.
-3. Klik **Mulai Permainan**. Browser mengaktifkan audio setelah interaksi pengguna.
-4. Untuk GitHub Pages, unggah `index.html`, `style.css`, `game.js`, dan `README.md` ke root repository.
+3. Klik **Mulai Permainan**.
+4. Untuk GitHub Pages, unggah isi folder ini ke root repository.
 
 ## Kontrol
 - WASD / tombol panah: bergerak
@@ -24,10 +26,10 @@ Game survival horror 2D berbasis HTML, CSS, dan JavaScript. Bisa dimainkan di br
 - 1 / 2 / 3: ganti senjata
 - R: isi ulang
 - Shift: lari
-- E: ambil item
+- E: ambil item / menolong Lila saat dekat
 - H: gunakan medkit
 - M: buka/tutup peta
 - HP: joystick kiri dan tombol aksi di layar
 
 ## Catatan
-Ini adalah prototipe browser 2D bergaya survival horror, bukan remake atau aset resmi Resident Evil. Audio dibuat secara sintetis melalui Web Audio API, sehingga tidak memerlukan file musik atau efek suara eksternal. Untuk versi aplikasi Android/desktop native, proyek perlu dipindahkan atau dibungkus menggunakan engine seperti Godot.
+Ini adalah prototipe browser 2D bergaya survival horror. Karakter Mbul dan Lila digambar langsung dengan Canvas, bukan aset foto atau model 3D.

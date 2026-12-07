@@ -12,7 +12,7 @@
     <div class="start-card">
       <p class="eyebrow">A SURVIVAL HORROR EXPERIENCE</p>
       <h1>SURVIVAL WORLD<br><span>OUTBREAK</span></h1>
-      <p class="intro">Pulau sudah terinfeksi. Cari persediaan, kelola amunisi, dan capai titik evakuasi sebelum semuanya terlambat.</p>
+      <p class="intro">Mbul dan Lila terjebak di pulau yang terinfeksi. Cari persediaan, lindungi partner-mu, dan capai titik evakuasi bersama.</p>
       <div class="start-actions">
         <button id="startBtn" class="primary">MULAI PERMAINAN</button>
         <button id="soundBtn" class="secondary">SUARA: AKTIF</button>
@@ -32,6 +32,7 @@
     <section class="hud-left">
       <div class="stat"><span>KESEHATAN</span><div class="bar"><i id="healthBar"></i></div><b id="healthNum">100</b></div>
       <div class="stat"><span>STAMINA</span><div class="bar stamina"><i id="staminaBar"></i></div><b id="staminaNum">100</b></div>
+      <div class="stat partner-stat"><span>PARTNER · LILA</span><div class="bar lila"><i id="lilaHealthBar"></i></div><b id="lilaHealthNum">100</b></div>
       <div class="ammo-box"><small>SENJATA</small><strong id="weaponName">PISTOL M9</strong><div><b id="ammoNow">12</b><span> / </span><span id="ammoReserve">48</span></div><small id="weaponHint">R untuk isi ulang</small></div>
     </section>
     <section class="hud-right">
@@ -48,7 +49,7 @@
         <button data-weapon="2" class="slot"><b>3</b><span>RIFLE</span></button>
         <button id="medkitBtn" class="slot"><b>H</b><span>MEDKIT <i id="medkitCount">1</i></span></button>
       </div>
-      <div class="controls">WASD gerak · Mouse bidik/tembak · Klik kiri tembak · R reload · Shift lari · E ambil · M peta · H medkit</div>
+      <div class="controls">WASD gerak · Mouse bidik/tembak · Klik kiri tembak · R reload · Shift lari · E ambil / tolong Lila · M peta · H medkit</div>
     </footer>
     <div id="bigMap" class="map-overlay hidden"><div class="map-head">PETA PULAU <button id="closeMap">TUTUP (M)</button></div><canvas id="worldMap" width="900" height="620"></canvas><p>Ikuti ikon kuning untuk mencapai tujuan misi berikutnya.</p></div>
     <div class="mobile-controls">

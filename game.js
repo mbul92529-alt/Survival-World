@@ -8,7 +8,8 @@ let vw=innerWidth,vh=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
 function resize(){vw=innerWidth;vh=innerHeight;canvas.width=Math.floor(vw*dpr);canvas.height=Math.floor(vh*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
 addEventListener("resize",resize);resize();
 const world={w:W,h:H};
-const player={x:440,y:420,r:17,hp:100,stamina:100,angle:0,speed:2.6,medkits:1,invuln:0};
+const player={x:440,y:420,r:17,hp:100,stamina:100,angle:0,speed:2.6,medkits:1,invuln:0,walk:0};
+const partner={name:"LILA",x:390,y:465,r:16,hp:100,angle:0,speed:2.35,invuln:0,walk:0,fireCooldown:0,down:false};
 const weapons=[
  {name:"PISTOL M9",mag:12,ammo:12,reserve:48,damage:34,rate:260,reload:1100,spread:.045,pellets:1},
  {name:"SHOTGUN",mag:6,ammo:6,reserve:24,damage:22,rate:700,reload:1500,spread:.28,pellets:7},
@@ -60,7 +61,9 @@ function shoot(){let now=performance.now(),w=currentWeapon();if(reloading||now-l
  updateHud()
 }
 function useMedkit(){if(player.medkits<=0||player.hp>=100)return showToast("MEDKIT TIDAK TERSEDIA");player.medkits--;player.hp=Math.min(100,player.hp+45);tone(620,.2,"sine",.04,180);showToast("PERTOLONGAN PERTAMA +45");updateHud()}
-function collect(){let near=pickups.find(p=>!p.taken&&dist(player,p)<55);if(!near){showToast("TIDAK ADA ITEM DI DEKATMU");return}near.taken=true;
+function collect(){
+ if(partner.down&&dist(player,partner)<85){partner.hp=45;partner.down=false;showToast("MBUL MENOLONG LILA! LILA KEMBALI");tone(520,.2,"sine",.05);updateHud();return}
+ let near=pickups.find(p=>!p.taken&&dist(player,p)<55);if(!near){showToast("TIDAK ADA ITEM DI DEKATMU");return}near.taken=true;
  if(near.type==="ammo"){weapons[0].reserve+=12;weapons[1].reserve+=4;weapons[2].reserve+=30;showToast("AMUNISI DITEMUKAN")}
  if(near.type==="food"){player.stamina=Math.min(100,player.stamina+30);showToast("MAKANAN + STAMINA")}
  if(near.type==="water"){player.stamina=Math.min(100,player.stamina+20);showToast("AIR BERSIH DITEMUKAN")}
@@ -68,17 +71,50 @@ function collect(){let near=pickups.find(p=>!p.taken&&dist(player,p)<55);if(!nea
  if(near.type==="scrap"){weapons[2].reserve+=8;showToast("KOMPONEN DAN PELURU DITEMUKAN")}
  tone(760,.08,"sine",.035);updateHud()
 }
-function updateHud(){let w=currentWeapon();document.getElementById("healthBar").style.width=player.hp+"%";document.getElementById("healthNum").textContent=Math.ceil(player.hp);document.getElementById("staminaBar").style.width=player.stamina+"%";document.getElementById("staminaNum").textContent=Math.ceil(player.stamina);document.getElementById("weaponName").textContent=w.name;document.getElementById("ammoNow").textContent=w.ammo;document.getElementById("ammoReserve").textContent=w.reserve;document.getElementById("medkitCount").textContent=player.medkits;document.getElementById("missionText").textContent=missions[missionIndex].name;document.getElementById("objectiveText").textContent=missions[missionIndex].desc}
+function updateHud(){let w=currentWeapon();document.getElementById("healthBar").style.width=player.hp+"%";document.getElementById("healthNum").textContent=Math.ceil(player.hp);document.getElementById("staminaBar").style.width=player.stamina+"%";document.getElementById("staminaNum").textContent=Math.ceil(player.stamina);document.getElementById("weaponName").textContent=w.name;document.getElementById("ammoNow").textContent=w.ammo;document.getElementById("ammoReserve").textContent=w.reserve;document.getElementById("medkitCount").textContent=player.medkits;document.getElementById("missionText").textContent=missions[missionIndex].name;document.getElementById("objectiveText").textContent=missions[missionIndex].desc;
+ const lp=document.getElementById("lilaHealthBar"),ln=document.getElementById("lilaHealthNum");
+ if(lp)lp.style.width=Math.max(0,partner.hp)+"%";if(ln)ln.textContent=Math.ceil(Math.max(0,partner.hp));
+}
 function update(dt){
  dayTime+=dt*.000035;document.getElementById("clock").textContent=String(6+Math.floor(dayTime*24)%24).padStart(2,"0")+":"+String(Math.floor(dayTime*1440)%60).padStart(2,"0");
  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0)+joy.y;let mag=Math.hypot(dx,dy)||1;dx/=mag;dy/=mag;
  let sprint=keys.shift&&player.stamina>0;if(sprint){player.stamina=Math.max(0,player.stamina-.045*dt); }else player.stamina=Math.min(100,player.stamina+.018*dt);
  let speed=player.speed*(sprint?1.55:1);player.x=Math.max(25,Math.min(W-25,player.x+dx*speed*dt/16.67));player.y=Math.max(25,Math.min(H-25,player.y+dy*speed*dt/16.67));
+ if(Math.hypot(dx,dy)>.05)player.walk+=dt*.012;
  camera.x=Math.max(0,Math.min(W-vw,player.x-vw/2));camera.y=Math.max(0,Math.min(H-vh,player.y-vh/2));
  player.angle=Math.atan2(mouse.y-vh/2,mouse.x-vw/2);
  if(reloading){reloadTimer-=dt;if(reloadTimer<=0){let w=currentWeapon(),need=w.mag-w.ammo,take=Math.min(need,w.reserve);w.ammo+=take;w.reserve-=take;reloading=false;tone(520,.07,"triangle",.04);showToast("ISI ULANG SELESAI");updateHud()}}
  if(player.invuln>0)player.invuln-=dt;
- for(let z of zombies){if(z.dead)continue;let d=dist(z,player);if(d<650){let a=Math.atan2(player.y-z.y,player.x-z.x);z.x+=Math.cos(a)*z.speed*dt/16.67;z.y+=Math.sin(a)*z.speed*dt/16.67;if(d<38&&z.attack<=0&&player.invuln<=0){player.hp-=9;player.invuln=700;z.attack=900;tone(65,.18,"sawtooth",.08,-30);noise(.12,.08,500);showToast("KAMU DISERANG!");updateHud()}}else{z.phase+=dt*.001;z.x+=Math.sin(z.phase)*.2;z.y+=Math.cos(z.phase)*.2}if(z.attack>0)z.attack-=dt}
+ // Lila mengikuti Mbul dengan jarak aman dan mencari posisi di sisi belakang.
+ let followX=player.x-Math.cos(player.angle)*62+Math.cos(player.angle+Math.PI/2)*24;
+ let followY=player.y-Math.sin(player.angle)*62+Math.sin(player.angle+Math.PI/2)*24;
+ if(!partner.down){
+   let pd=Math.hypot(followX-partner.x,followY-partner.y);
+   if(pd>10){let a=Math.atan2(followY-partner.y,followX-partner.x),v=Math.min(partner.speed*(pd>180?1.8:1),pd/Math.max(1,dt/16.67));partner.x+=Math.cos(a)*v*dt/16.67;partner.y+=Math.sin(a)*v*dt/16.67;partner.walk+=dt*.012}
+   partner.x=Math.max(25,Math.min(W-25,partner.x));partner.y=Math.max(25,Math.min(H-25,partner.y));
+ }
+ for(let z of zombies){if(z.dead)continue;
+   let dp=dist(z,player),dl=partner.down?999:dist(z,partner),target=dl<dp?partner:player,d=Math.min(dp,dl);
+   if(d<650){let a=Math.atan2(target.y-z.y,target.x-z.x);z.x+=Math.cos(a)*z.speed*dt/16.67;z.y+=Math.sin(a)*z.speed*dt/16.67;
+     if(d<38&&z.attack<=0&&target.invuln<=0){target.hp=Math.max(0,target.hp-9);target.invuln=850;z.attack=900;tone(65,.18,"sawtooth",.08,-30);noise(.12,.08,500);
+       if(target===player)showToast("MBUL DISERANG! LILA MELINDUNGI!");else{showToast("LILA TERLUKA! DEKATI DAN TEKAN E UNTUK MENOLONG");if(partner.hp<=0){partner.down=true;showToast("LILA TUMBANG! TEKAN E DI DEKATNYA");}}
+       updateHud();
+     }
+   }else{z.phase+=dt*.001;z.x+=Math.sin(z.phase)*.2;z.y+=Math.cos(z.phase)*.2}
+   if(z.attack>0)z.attack-=dt
+ }
+ // Lila menembak zombie terdekat secara otomatis.
+ if(!partner.down){
+   partner.fireCooldown-=dt;
+   let target=zombies.filter(z=>!z.dead&&dist(z,partner)<430).sort((a,b)=>dist(a,partner)-dist(b,partner))[0];
+   if(target){partner.angle=Math.atan2(target.y-partner.y,target.x-partner.x);
+     if(partner.fireCooldown<=0){target.hp-=15;target.stun=120;partner.fireCooldown=850;noise(.045,.035,1400);
+       particles.push({x:partner.x+Math.cos(partner.angle)*22,y:partner.y+Math.sin(partner.angle)*22,vx:rand(-1,1),vy:rand(-1,1),life:8,color:"#f2d68b",size:3});
+       if(target.hp<=0){target.dead=true;for(let i=0;i<5;i++)particles.push({x:target.x,y:target.y,vx:rand(-2,2),vy:rand(-2,2),life:22,color:"#813f35",size:rand(2,5)})}
+     }
+   }
+ }
+ if(player.invuln>0)player.invuln-=dt;if(partner.invuln>0)partner.invuln-=dt;
  for(let b of bullets){b.x+=b.vx*dt/16.67;b.y+=b.vy*dt/16.67;b.life-=dt/16.67;for(let z of zombies){if(z.dead||b.hit.includes(z))continue;if(Math.hypot(z.x-b.x,z.y-b.y)<z.r+4){z.hp-=b.damage;b.hit.push(z);z.stun=100;if(z.hp<=0){z.dead=true;tone(90,.16,"sawtooth",.04,-40);for(let i=0;i<7;i++)particles.push({x:z.x,y:z.y,vx:rand(-2,2),vy:rand(-2,2),life:24,color:"#813f35",size:rand(2,5)})}break}}}
  bullets=bullets.filter(b=>b.life>0);for(let p of particles){p.x+=p.vx;p.y+=p.vy;p.life--}particles=particles.filter(p=>p.life>0);
  if(dist(player,missions[missionIndex])<85){showToast("OBJEKTIF SELESAI: "+missions[missionIndex].name.toUpperCase());missionIndex++;if(missionIndex>=missions.length){missionIndex=missions.length-1;showToast("EVAKUASI BERHASIL! KAMU SELAMAT.");}updateHud()}
@@ -100,16 +136,51 @@ function drawWorld(){
  for(let b of bullets){ctx.fillStyle="#f4df9a";ctx.beginPath();ctx.arc(b.x,b.y,3,0,7);ctx.fill()}
  for(let z of zombies){if(z.dead||z.x<camera.x-40||z.x>camera.x+vw+40||z.y<camera.y-40||z.y>camera.y+vh+40)continue;drawZombie(z)}
  for(let p of particles){ctx.globalAlpha=Math.max(0,p.life/24);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,7);ctx.fill();ctx.globalAlpha=1}
- drawPlayer();ctx.restore();
+ drawCharacter(partner,"LILA");drawCharacter(player,"MBUL");ctx.restore();
  // dark horror tint, brighter around player
  let darkness=ctx.createRadialGradient(vw/2,vh/2,100,vw/2,vh/2,Math.max(vw,vh)*.75);darkness.addColorStop(0,"#06100a00");darkness.addColorStop(1,"#030805b8");ctx.fillStyle=darkness;ctx.fillRect(0,0,vw,vh);
  let night=(Math.sin(dayTime*Math.PI*2)-.15)*.10;if(night>0){ctx.fillStyle=`rgba(4,10,20,${night})`;ctx.fillRect(0,0,vw,vh)}
 }
 function drawTree(d){ctx.fillStyle="#18271d";ctx.beginPath();ctx.arc(d.x+4,d.y+7,d.r,0,7);ctx.fill();ctx.fillStyle=d.type==="tree"?"#496047":"#68705d";ctx.beginPath();ctx.arc(d.x,d.y,d.r*.8,0,7);ctx.fill();ctx.fillStyle="#87906a55";ctx.beginPath();ctx.arc(d.x-d.r*.25,d.y-d.r*.3,d.r*.25,0,7);ctx.fill()}
 function drawZombie(z){ctx.save();ctx.translate(z.x,z.y);ctx.rotate(Math.atan2(player.y-z.y,player.x-z.x));ctx.fillStyle="#101510";ctx.beginPath();ctx.ellipse(2,8,13,17,0,0,7);ctx.fill();ctx.fillStyle="#62705a";ctx.beginPath();ctx.arc(0,-8,11,0,7);ctx.fill();ctx.fillStyle="#a33e35";ctx.fillRect(4,-11,3,3);ctx.fillRect(4,-5,3,3);ctx.strokeStyle="#1a2119";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,1);ctx.lineTo(-19,12);ctx.moveTo(8,1);ctx.lineTo(18,12);ctx.stroke();ctx.restore()}
-function drawPlayer(){ctx.save();ctx.translate(player.x,player.y);ctx.rotate(player.angle);ctx.fillStyle="#080d0a";ctx.beginPath();ctx.ellipse(0,5,16,19,0,0,7);ctx.fill();ctx.fillStyle="#b5bca0";ctx.beginPath();ctx.arc(0,-8,11,0,7);ctx.fill();ctx.fillStyle="#394b3b";ctx.fillRect(5,-3,19,7);ctx.fillStyle="#aeb98a";ctx.fillRect(14,-2,18,4);ctx.fillStyle="#202b20";ctx.fillRect(-8,10,7,11);ctx.fillRect(3,10,7,11);ctx.restore();if(player.invuln>0){ctx.strokeStyle="#d56b5c";ctx.lineWidth=2;ctx.beginPath();ctx.arc(player.x,player.y,25,0,7);ctx.stroke()}}
-function drawMini(){mctx.clearRect(0,0,180,132);mctx.fillStyle="#263b2c";mctx.fillRect(0,0,180,132);for(let r of regions){mctx.fillStyle=r.c;mctx.fillRect(r.x/W*180,r.y/H*132,r.w/W*180,r.h/H*132)}for(let z of zombies){if(!z.dead){mctx.fillStyle="#d46a55";mctx.fillRect(z.x/W*180-1,z.y/H*132-1,3,3)}}let m=missions[missionIndex];mctx.fillStyle="#f3df7c";mctx.beginPath();mctx.arc(m.x/W*180,m.y/H*132,4,0,7);mctx.fill();mctx.fillStyle="#f3f3e8";mctx.beginPath();mctx.arc(player.x/W*180,player.y/H*132,3,0,7);mctx.fill();mctx.strokeStyle="#b7c18a";mctx.strokeRect(camera.x/W*180,camera.y/H*132,vw/W*180,vh/H*132)}
-function drawFullMap(){mapCtx.fillStyle="#17271d";mapCtx.fillRect(0,0,900,620);for(let r of regions){mapCtx.fillStyle=r.c;mapCtx.fillRect(r.x/W*900,r.y/H*620,r.w/W*900,r.h/H*620);mapCtx.fillStyle="#d5d5a0";mapCtx.font="bold 12px Arial";mapCtx.fillText(r.name,r.x/W*900+15,r.y/H*620+24)}mapCtx.strokeStyle="#a5a080";mapCtx.lineWidth=8;mapCtx.beginPath();mapCtx.moveTo(450/W*900,420/H*620);mapCtx.bezierCurveTo(1500/W*900,900/H*620,1700/W*900,250/H*620,3050/W*900,500/H*620);mapCtx.bezierCurveTo(4200/W*900,650/H*620,4400/W*900,950/H*620,5500/W*900,1250/H*620);mapCtx.bezierCurveTo(5900/W*900,2300/H*620,5100/W*900,2800/H*620,5500/W*900,3600/H*620);mapCtx.bezierCurveTo(4300/W*900,4100/H*620,4000/W*900,4300/H*620,3100/W*900,4200/H*620);mapCtx.bezierCurveTo(1800/W*900,3900/H*620,1400/W*900,3700/H*620,450/W*900,3600/H*620);mapCtx.stroke();missions.forEach((m,i)=>{mapCtx.fillStyle=i===missionIndex?"#f6e27d":"#d0d4bd";mapCtx.beginPath();mapCtx.arc(m.x/W*900,m.y/H*620,i===missionIndex?9:6,0,7);mapCtx.fill();mapCtx.fillStyle="#fff";mapCtx.font="11px Arial";mapCtx.fillText((i+1)+". "+m.name,m.x/W*900+10,m.y/H*620-10)});mapCtx.fillStyle="#fff";mapCtx.beginPath();mapCtx.arc(player.x/W*900,player.y/H*620,6,0,7);mapCtx.fill()}
+function drawCharacter(ch,name){
+ if(name==="LILA"&&ch.down){
+   ctx.save();ctx.translate(ch.x,ch.y);ctx.rotate(-.45);ctx.fillStyle="#29352c";ctx.beginPath();ctx.ellipse(0,5,20,11,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#c7a58c";ctx.beginPath();ctx.arc(13,-2,8,0,Math.PI*2);ctx.fill();ctx.restore();return;
+ }
+ ctx.save();ctx.translate(ch.x,ch.y);ctx.rotate(ch.angle);
+ const moving=Math.sin(ch.walk)*3.2;
+ // shadow and legs
+ ctx.fillStyle="#080d0a99";ctx.beginPath();ctx.ellipse(0,8,19,14,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle=name==="MBUL"?"#252d27":"#29242a";ctx.lineWidth=6;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-6,7);ctx.lineTo(-8+moving,18);ctx.moveTo(6,7);ctx.lineTo(8-moving,18);ctx.stroke();
+ // boots
+ ctx.strokeStyle="#111713";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-8+moving,18);ctx.lineTo(-12+moving,21);ctx.moveTo(8-moving,18);ctx.lineTo(12-moving,21);ctx.stroke();
+ // backpack
+ ctx.fillStyle=name==="MBUL"?"#665b3d":"#57465a";ctx.beginPath();ctx.roundRect(-13,-5,9,17,3);ctx.fill();
+ // torso / jacket
+ ctx.fillStyle=name==="MBUL"?"#53684b":"#76566a";ctx.beginPath();ctx.roundRect(-10,-9,20,23,6);ctx.fill();
+ ctx.fillStyle=name==="MBUL"?"#83906a":"#a27a91";ctx.fillRect(-2,-7,4,17);
+ // arms
+ ctx.strokeStyle=name==="MBUL"?"#53684b":"#76566a";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-8,-5);ctx.lineTo(-14,4);ctx.moveTo(8,-5);ctx.lineTo(14,3);ctx.stroke();
+ // neck and human face
+ ctx.fillStyle="#bd9275";ctx.fillRect(-3,-14,6,7);
+ ctx.fillStyle="#d5ad8d";ctx.beginPath();ctx.arc(0,-19,8,0,Math.PI*2);ctx.fill();
+ // hair
+ ctx.fillStyle=name==="MBUL"?"#29231f":"#29202a";ctx.beginPath();ctx.arc(0,-21,8,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-8,-22,4,7);
+ if(name==="LILA"){ctx.fillRect(-9,-21,3,15);ctx.fillRect(6,-21,3,15)}
+ // weapon held forward
+ ctx.fillStyle="#252b27";ctx.fillRect(8,-5,18,5);ctx.fillStyle="#9da18a";ctx.fillRect(23,-4,8,2);
+ ctx.restore();
+ // nameplate and partner health bar
+ ctx.save();ctx.font="bold 10px Arial";ctx.textAlign="center";ctx.fillStyle=name==="MBUL"?"#e6e8d4":"#e8b9d3";ctx.fillText(name,ch.x,ch.y-34);
+ if(name==="LILA"){ctx.fillStyle="#271b20";ctx.fillRect(ch.x-17,ch.y-29,34,4);ctx.fillStyle="#d77b9f";ctx.fillRect(ch.x-17,ch.y-29,34*Math.max(0,ch.hp)/100,4)}
+ if(ch.invuln>0){ctx.strokeStyle="#e18b86";ctx.lineWidth=2;ctx.beginPath();ctx.arc(ch.x,ch.y,26,0,Math.PI*2);ctx.stroke()}
+ ctx.restore();
+}
+function drawMini(){mctx.clearRect(0,0,180,132);mctx.fillStyle="#263b2c";mctx.fillRect(0,0,180,132);for(let r of regions){mctx.fillStyle=r.c;mctx.fillRect(r.x/W*180,r.y/H*132,r.w/W*180,r.h/H*132)}for(let z of zombies){if(!z.dead){mctx.fillStyle="#d46a55";mctx.fillRect(z.x/W*180-1,z.y/H*132-1,3,3)}}let m=missions[missionIndex];mctx.fillStyle="#f3df7c";mctx.beginPath();mctx.arc(m.x/W*180,m.y/H*132,4,0,7);mctx.fill();mctx.fillStyle="#f3f3e8";mctx.beginPath();mctx.arc(player.x/W*180,player.y/H*132,3,0,7);mctx.fill();mctx.fillStyle="#e6a9c7";mctx.beginPath();mctx.arc(partner.x/W*180,partner.y/H*132,3,0,7);mctx.fill();mctx.strokeStyle="#b7c18a";mctx.strokeRect(camera.x/W*180,camera.y/H*132,vw/W*180,vh/H*132)}
+function drawFullMap(){mapCtx.fillStyle="#17271d";mapCtx.fillRect(0,0,900,620);for(let r of regions){mapCtx.fillStyle=r.c;mapCtx.fillRect(r.x/W*900,r.y/H*620,r.w/W*900,r.h/H*620);mapCtx.fillStyle="#d5d5a0";mapCtx.font="bold 12px Arial";mapCtx.fillText(r.name,r.x/W*900+15,r.y/H*620+24)}mapCtx.strokeStyle="#a5a080";mapCtx.lineWidth=8;mapCtx.beginPath();mapCtx.moveTo(450/W*900,420/H*620);mapCtx.bezierCurveTo(1500/W*900,900/H*620,1700/W*900,250/H*620,3050/W*900,500/H*620);mapCtx.bezierCurveTo(4200/W*900,650/H*620,4400/W*900,950/H*620,5500/W*900,1250/H*620);mapCtx.bezierCurveTo(5900/W*900,2300/H*620,5100/W*900,2800/H*620,5500/W*900,3600/H*620);mapCtx.bezierCurveTo(4300/W*900,4100/H*620,4000/W*900,4300/H*620,3100/W*900,4200/H*620);mapCtx.bezierCurveTo(1800/W*900,3900/H*620,1400/W*900,3700/H*620,450/W*900,3600/H*620);mapCtx.stroke();missions.forEach((m,i)=>{mapCtx.fillStyle=i===missionIndex?"#f6e27d":"#d0d4bd";mapCtx.beginPath();mapCtx.arc(m.x/W*900,m.y/H*620,i===missionIndex?9:6,0,7);mapCtx.fill();mapCtx.fillStyle="#fff";mapCtx.font="11px Arial";mapCtx.fillText((i+1)+". "+m.name,m.x/W*900+10,m.y/H*620-10)});mapCtx.fillStyle="#fff";mapCtx.beginPath();mapCtx.arc(player.x/W*900,player.y/H*620,6,0,7);mapCtx.fill();
+ mapCtx.fillStyle="#e7a8c6";mapCtx.beginPath();mapCtx.arc(partner.x/W*900,partner.y/H*620,5,0,7);mapCtx.fill()}
 let last=performance.now();function loop(now){let dt=Math.min(40,now-last);last=now;if(gameStarted){update(dt);drawWorld();drawMini();if(worldMapOpen)drawFullMap()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
 function start(){initAudio();document.getElementById("startScreen").style.display="none";gameStarted=true;showToast("BERTAHAN HIDUP. JANGAN HABISKAN PELURU.");updateHud()}
 document.getElementById("startBtn").addEventListener("click",()=>{if(!gameStarted&&player.hp<=0)location.reload();start()});
