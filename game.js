@@ -47,7 +47,7 @@ function rand(a,b){return a + Math.random()*(b-a)}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function distXZ(a,b){return Math.hypot(a.position.x-b.position.x,a.position.z-b.position.z)}
 function mat(color,roughness=.85,metalness=0){return new THREE.MeshStandardMaterial({color,roughness,metalness})}
-function mesh(geometry,material,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function mesh(geometry,material,parent,x=0,y=0,z=0){const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=false;parent.add(m);return m}
 
 function makeGroundTexture(){
   const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
@@ -108,7 +108,7 @@ function createSupply(x,z,type='ammo'){const g=new THREE.Group();g.position.set(
 function buildWorld(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0x8a9888);scene.fog=new THREE.FogExp2(0x758477,.0125);
   const hemi=new THREE.HemisphereLight(0xc5d2cb,0x273328,1.45);scene.add(hemi);
-  const sun=new THREE.DirectionalLight(0xffe4bc,2.3);sun.position.set(-35,65,-25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-85;sun.shadow.camera.right=85;sun.shadow.camera.top=85;sun.shadow.camera.bottom=-85;sun.shadow.bias=-.0003;scene.add(sun);
+  const sun=new THREE.DirectionalLight(0xffe4bc,2.3);sun.position.set(-35,65,-25);sun.castShadow=false;scene.add(sun);
   const ground=mesh(new THREE.PlaneGeometry(WORLD,WORLD),new THREE.MeshStandardMaterial({map:makeGroundTexture(),roughness:1}),scene,0,-.08,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;
   // Road ribbon and worn paths
   const roadMat=mat(0x4a4a3c,1);const road1=mesh(new THREE.PlaneGeometry(16,130),roadMat,scene,-22,.005,0);road1.rotation.x=-Math.PI/2;road1.rotation.z=.16;
@@ -127,21 +127,21 @@ function buildWorld(){
   // dock piers
   for(let i=0;i<6;i++){mesh(new THREE.BoxGeometry(1.2,.8,7),mat(0x574a38),scene,-49,0.3,40+i*2)}
   // forests: sparse near player start, dense around island perimeter
-  for(let i=0;i<170;i++){let x=rand(-72,72),z=rand(-72,72);if(Math.hypot(x+49,z+42)<12||Math.hypot(x+12,z+10)<10||Math.hypot(x-43,z+31)<14||Math.hypot(x-47,z-30)<13||Math.hypot(x+2,z-49)<12||Math.hypot(x+49,z-43)<12)continue;createTree(x,z,rand(.7,1.35))}
-  for(let i=0;i<30;i++)createRock(rand(-68,68),rand(-68,68),rand(.6,1.5));
+  for(let i=0;i<95;i++){let x=rand(-72,72),z=rand(-72,72);if(Math.hypot(x+49,z+42)<12||Math.hypot(x+12,z+10)<10||Math.hypot(x-43,z+31)<14||Math.hypot(x-47,z-30)<13||Math.hypot(x+2,z-49)<12||Math.hypot(x+49,z-43)<12)continue;createTree(x,z,rand(.7,1.35))}
+  for(let i=0;i<14;i++)createRock(rand(-68,68),rand(-68,68),rand(.6,1.5));
   // objective markers
   missions.forEach((m,i)=>{const marker=new THREE.Group();marker.visible=i===0;marker.position.copy(m.pos);const ring=mesh(new THREE.TorusGeometry(1.8,.075,8,36),new THREE.MeshBasicMaterial({color:0xe0d47d}),marker,0,.1,0);ring.rotation.x=Math.PI/2;const beam=mesh(new THREE.CylinderGeometry(.06,.5,4,12,1,true),new THREE.MeshBasicMaterial({color:0xd8cf82,transparent:true,opacity:.18,side:THREE.DoubleSide}),marker,0,2,0);const glow=new THREE.PointLight(0xd8d080,1.2,10);glow.position.y=1.5;marker.add(glow);scene.add(marker);m.marker=marker;});
   createSupply(-44,-37,'ammo');createSupply(-9,-7,'medkit');createSupply(39,-25,'ammo');createSupply(44,34,'ammo');createSupply(-5,44,'medkit');createSupply(-44,39,'ammo');
   // zombie populations in encounter zones
-  for(let i=0;i<20;i++){let x=rand(-38,38),z=rand(-35,35);if(Math.hypot(x+12,z+10)<8)continue;createZombie(i%8===0?'runner':'walker',x,z)}
+  for(let i=0;i<12;i++){let x=rand(-38,38),z=rand(-35,35);if(Math.hypot(x+12,z+10)<8)continue;createZombie(i%8===0?'runner':'walker',x,z)}
   createZombie('brute',39,-25);createZombie('runner',45,-34);createZombie('walker',-7,-4);createZombie('walker',-16,-5);createZombie('runner',46,25);createZombie('walker',-6,43);
 }
 function initRenderer(){
   const touchDevice = matchMedia('(pointer: coarse)').matches || innerWidth < 800;
   renderer=new THREE.WebGLRenderer({antialias:!touchDevice,alpha:false,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchDevice?1.15:1.7));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchDevice?1:1.25));
   renderer.setSize(innerWidth,innerHeight);
-  renderer.shadowMap.enabled=!touchDevice;
+  renderer.shadowMap.enabled=false;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;canvasHost.appendChild(renderer.domElement);
   camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,220);clock=new THREE.Clock();
   scene=new THREE.Scene();
@@ -155,7 +155,7 @@ function initRenderer(){
 function resize(){
   if(!renderer)return;
   const touchDevice=matchMedia('(pointer: coarse)').matches||innerWidth<800;
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchDevice?1.15:1.7));
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,touchDevice?1:1.25));
   renderer.setSize(innerWidth,innerHeight);
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
