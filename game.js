@@ -223,10 +223,25 @@ function drawMinimap(){const c=$('minimap'),ctx=c.getContext('2d');ctx.clearRect
 function update(dt){if(!gameStarted||paused||storyOpen||gameOver||completed)return;if(firing)shoot();updateClock(dt);updatePlayer(dt);updateLila(dt);updateZombies(dt);updateCamera(dt);updateMissions();drawMinimap();if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').classList.remove('show')}updateHud()}
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(gameStarted&&!paused&&!storyOpen&&!gameOver&&!completed)update(dt);renderer.render(scene,camera)}
 function resetGame(){location.reload()}
+function bindStartControls(){
+  const beginJourney=(e)=>{
+    if(e){e.preventDefault();e.stopPropagation()}
+    if(gameStarted)return;
+    gameStarted=true;
+    $('startScreen').classList.add('hidden');
+    $('loadingLabel').classList.add('hidden');
+    showStory(0);
+    tone(440,.12,'sine',.025);
+  };
+  const start=$('startBtn');
+  start.addEventListener('click',beginJourney);
+  start.addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginJourney(e)});
+  window.addEventListener('keydown',e=>{
+    if(!gameStarted&&(e.code==='Enter'||e.code==='Space'))beginJourney(e);
+    else if(storyOpen&&(e.code==='Enter'||e.code==='Space')){e.preventDefault();advanceStory()}
+  });
+}
 function bindEvents(){
-  const beginJourney=(e)=>{if(e){e.preventDefault();e.stopPropagation()}if(gameStarted)return;gameStarted=true;$('startScreen').classList.add('hidden');$('loadingLabel').classList.add('hidden');showStory(0);tone(440,.12,'sine',.025)};
-  $('startBtn').addEventListener('click',beginJourney);
-  $('startBtn').addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginJourney(e)});
   $('storyNext').addEventListener('click',advanceStory);
   $('resumeBtn').addEventListener('click',(e)=>{e.preventDefault();paused=false;$('pausePanel').classList.add('hidden')});
   $('restartBtn').addEventListener('click',resetGame);$('retryBtn').addEventListener('click',resetGame);$('playAgainBtn').addEventListener('click',resetGame);
@@ -316,6 +331,7 @@ function bindEvents(){
 }
 
 try{
+  bindStartControls();
   loadingLabel.textContent='MEMBANGUN PULAU HARAPAN...';
   initRenderer();bindEvents();updateHud();animate();
 }catch(err){
