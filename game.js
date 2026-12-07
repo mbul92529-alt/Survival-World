@@ -163,7 +163,9 @@ function resize(){
 function updateCamera(dt){
   const forward=new THREE.Vector3(Math.sin(yaw),0,-Math.cos(yaw));
   const target=player.position.clone().add(new THREE.Vector3(0,1.35,0)).add(forward.clone().multiplyScalar(1.4));
-  const desired=player.position.clone().add(new THREE.Vector3(0,3.1,0)).add(forward.clone().multiplyScalar(-6.6));
+  const cameraHeight=3.0+pitch*5.2;
+  const cameraBack=6.6-Math.max(0,pitch)*1.5;
+  const desired=player.position.clone().add(new THREE.Vector3(0,cameraHeight,0)).add(forward.clone().multiplyScalar(-cameraBack));
   camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);camera.rotation.z=0;
 }
 function updateHud(){const w=weapons[weaponIndex];$('healthBar').style.width=player.hp+'%';$('healthNum').textContent=Math.ceil(player.hp);$('lilaHealthBar').style.width=Math.max(0,lila.hp)+'%';$('lilaHealthNum').textContent=Math.ceil(Math.max(0,lila.hp));$('staminaBar').style.width=stamina+'%';$('staminaNum').textContent=Math.ceil(stamina);$('weaponName').textContent=w.name;$('ammoNow').textContent=w.ammo;$('ammoReserve').textContent=w.reserve;$('medkitCount').textContent=medkits;$('missionText').textContent=missionIndex>=missions.length?'EVAKUASI TERCAPAI':missions[missionIndex].name;$('objectiveHint').textContent=missionIndex>=missions.length?'Mbul dan Lila telah mencapai titik evakuasi.':missions[missionIndex].hint;document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.classList.toggle('active',Number(b.dataset.weapon)===weaponIndex));}
@@ -215,10 +217,26 @@ function bindEvents(){
   $('medkitBtn').addEventListener('click',useMedkit);
   document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.addEventListener('click',()=>setWeapon(Number(b.dataset.weapon))));
   window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='KeyR')reload();if(e.code==='KeyH')useMedkit();if(e.code==='KeyE')interact();if(e.code==='Escape'&&gameStarted&&!storyOpen&&!gameOver&&!completed){paused=!paused;$('pausePanel').classList.toggle('hidden',!paused);if(paused&&document.pointerLockElement)document.exitPointerLock();else if(!paused)canvasHost.requestPointerLock?.()}});
-  window.addEventListener('keyup',e=>keys[e.code]=false);
-  document.addEventListener('pointerlockchange',()=>{pointerLocked=document.pointerLockElement===renderer.domElement});
-  document.addEventListener('mousemove',e=>{if(pointerLocked){yaw-=e.movementX*.0024;pitch=clamp(pitch+e.movementY*.0018,-.08,.42)}});
-  renderer.domElement.addEventListener('mousedown',e=>{if(e.button===0){if(!pointerLocked){renderer.domElement.requestPointerLock?.();return}shoot()}});
+  window.addEventListener('keyup',e=>keys[e.code]=false);\n  window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);firing=false;mouseLook=null});
+  // Desktop: click to fire, drag to rotate camera. This avoids browser pointer-lock
+  // restrictions and makes the first click responsive on Chrome and other browsers.
+  let mouseLook=null;
+  renderer.domElement.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0)return;
+    if(!gameStarted||paused||storyOpen||gameOver||completed)return;
+    mouseLook={id:e.pointerId,x:e.clientX,y:e.clientY};
+    try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+    shoot();
+  });
+  renderer.domElement.addEventListener('pointermove',e=>{
+    if(!mouseLook||e.pointerId!==mouseLook.id)return;
+    const dx=e.clientX-mouseLook.x,dy=e.clientY-mouseLook.y;
+    mouseLook.x=e.clientX;mouseLook.y=e.clientY;
+    yaw-=dx*.0042;pitch=clamp(pitch+dy*.0028,-.08,.42);
+  });
+  const endMouseLook=e=>{if(mouseLook&&e.pointerId===mouseLook.id)mouseLook=null};
+  renderer.domElement.addEventListener('pointerup',endMouseLook);
+  renderer.domElement.addEventListener('pointercancel',endMouseLook);
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 
   // Touch joystick: maps the stick direction to the existing movement system.
