@@ -216,18 +216,30 @@ function bindEvents(){
   $('restartBtn').addEventListener('click',resetGame);$('retryBtn').addEventListener('click',resetGame);$('playAgainBtn').addEventListener('click',resetGame);
   $('medkitBtn').addEventListener('click',useMedkit);
   document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.addEventListener('click',()=>setWeapon(Number(b.dataset.weapon))));
-  window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='KeyR')reload();if(e.code==='KeyH')useMedkit();if(e.code==='KeyE')interact();if(e.code==='Escape'&&gameStarted&&!storyOpen&&!gameOver&&!completed){paused=!paused;$('pausePanel').classList.toggle('hidden',!paused)}});
+  window.addEventListener('keydown',e=>{
+    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+    if((e.code==='Enter'||e.code==='Space')&&storyOpen){e.preventDefault();advanceStory();return}
+    keys[e.code]=true;
+    if(e.code==='Digit1')setWeapon(0);
+    if(e.code==='Digit2')setWeapon(1);
+    if(e.code==='Digit3')setWeapon(2);
+    if(e.code==='KeyR')reload();
+    if(e.code==='KeyH')useMedkit();
+    if(e.code==='KeyE')interact();
+    if(e.code==='Escape'&&gameStarted&&!storyOpen&&!gameOver&&!completed){paused=!paused;$('pausePanel').classList.toggle('hidden',!paused)}
+  });
   window.addEventListener('keyup',e=>keys[e.code]=false);
   window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);firing=false;mouseLook=null});
-  // Desktop: click to fire, drag to rotate camera. This avoids browser pointer-lock
-  // restrictions and makes the first click responsive on Chrome and other browsers.
+  // Desktop mouse: left click fires; hold right mouse and drag to look around.
   let mouseLook=null;
   renderer.domElement.addEventListener('pointerdown',e=>{
-    if(e.pointerType!=='mouse'||e.button!==0)return;
+    if(e.pointerType!=='mouse')return;
     if(!gameStarted||paused||storyOpen||gameOver||completed)return;
-    mouseLook={id:e.pointerId,x:e.clientX,y:e.clientY};
-    try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
-    shoot();
+    if(e.button===0){shoot();return}
+    if(e.button===2){
+      mouseLook={id:e.pointerId,x:e.clientX,y:e.clientY};
+      try{renderer.domElement.setPointerCapture(e.pointerId)}catch(_){}
+    }
   });
   renderer.domElement.addEventListener('pointermove',e=>{
     if(!mouseLook||e.pointerId!==mouseLook.id)return;
@@ -239,6 +251,10 @@ function bindEvents(){
   renderer.domElement.addEventListener('pointerup',endMouseLook);
   renderer.domElement.addEventListener('pointercancel',endMouseLook);
   renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+  renderer.domElement.addEventListener('wheel',e=>{
+    if(!gameStarted||paused||storyOpen||gameOver||completed)return;
+    setWeapon((weaponIndex+(e.deltaY>0?1:weapons.length-1))%weapons.length);
+  },{passive:true});
 
   // Touch joystick: maps the stick direction to the existing movement system.
   const pad=$('movePad'),stick=$('moveStick');let padPointer=null;
