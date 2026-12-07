@@ -104,7 +104,7 @@ function createHumanoid(kind='mbul'){
 
 function createZombie(type='walker',x=0,z=0){
   const rig=createHumanoid('zombie');const root=rig.root;root.position.set(x,0,z);root.rotation.y=rand(-Math.PI,Math.PI);
-  const cfg=type==='brute'?{hp:260,speed:1.25,damage:24,scale:1.28}:{type==='runner'?{hp:75,speed:3.25,damage:12,scale:.91}:{hp:125,speed:1.8,damage:15,scale:1};
+  const cfg=type==='brute'?{hp:260,speed:1.25,damage:24,scale:1.28}:(type==='runner'?{hp:75,speed:3.25,damage:12,scale:.91}:{hp:125,speed:1.8,damage:15,scale:1});
   root.scale.setScalar(cfg.scale);
   // weathered wounds, torn cloth and infected patches
   const woundMat=mat(0x542a26,.95);mesh(new THREE.SphereGeometry(.09,7,6),woundMat,root,-.22,1.42,.12).scale.set(1.3,.6,.35);mesh(new THREE.SphereGeometry(.065,7,6),woundMat,root,.17,1.85,.13);
