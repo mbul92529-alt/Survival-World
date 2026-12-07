@@ -216,7 +216,7 @@ function bindEvents(){
   $('restartBtn').addEventListener('click',resetGame);$('retryBtn').addEventListener('click',resetGame);$('playAgainBtn').addEventListener('click',resetGame);
   $('medkitBtn').addEventListener('click',useMedkit);
   document.querySelectorAll('.weapon-slot[data-weapon]').forEach(b=>b.addEventListener('click',()=>setWeapon(Number(b.dataset.weapon))));
-  window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='KeyR')reload();if(e.code==='KeyH')useMedkit();if(e.code==='KeyE')interact();if(e.code==='Escape'&&gameStarted&&!storyOpen&&!gameOver&&!completed){paused=!paused;$('pausePanel').classList.toggle('hidden',!paused);if(paused&&document.pointerLockElement)document.exitPointerLock();else if(!paused)canvasHost.requestPointerLock?.()}});
+  window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Digit1')setWeapon(0);if(e.code==='Digit2')setWeapon(1);if(e.code==='Digit3')setWeapon(2);if(e.code==='KeyR')reload();if(e.code==='KeyH')useMedkit();if(e.code==='KeyE')interact();if(e.code==='Escape'&&gameStarted&&!storyOpen&&!gameOver&&!completed){paused=!paused;$('pausePanel').classList.toggle('hidden',!paused)}});
   window.addEventListener('keyup',e=>keys[e.code]=false);
   window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);firing=false;mouseLook=null});
   // Desktop: click to fire, drag to rotate camera. This avoids browser pointer-lock
@@ -263,7 +263,6 @@ function bindEvents(){
     if(!gameStarted||storyOpen||gameOver||completed)return;
     paused=!paused;
     $('pausePanel').classList.toggle('hidden',!paused);
-    if(paused&&document.pointerLockElement)document.exitPointerLock();
   });
   $('touchMed').addEventListener('click',useMedkit);
   $('touchSwitch').addEventListener('click',()=>setWeapon((weaponIndex+1)%weapons.length));
@@ -279,7 +278,6 @@ function bindEvents(){
     if(document.hidden&&gameStarted&&!storyOpen&&!gameOver&&!completed){
       paused=true;
       $('pausePanel').classList.remove('hidden');
-      if(document.pointerLockElement)document.exitPointerLock();
     }
   });
 }
