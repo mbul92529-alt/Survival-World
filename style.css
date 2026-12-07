@@ -39,3 +39,5 @@
  .hud-left{top:60px}
  .hud-right{top:60px}
 }
+
+#gameCanvas canvas{touch-action:none}
