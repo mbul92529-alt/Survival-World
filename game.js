@@ -1,7 +1,21 @@
-let THREE;
-
 (async () => {
 'use strict';
+let THREE;
+const threeSources=[
+  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+  'https://unpkg.com/three@0.170.0/build/three.module.js',
+  'https://esm.sh/three@0.170.0'
+];
+let threeLoadError=null;
+for(const source of threeSources){
+  try{THREE=await import(source);break}
+  catch(err){threeLoadError=err;console.warn('Three.js CDN gagal:',source,err)}
+}
+if(!THREE){
+  const label=document.getElementById('loadingLabel');
+  if(label){label.textContent='GAGAL MEMUAT ENGINE 3D. Periksa koneksi internet.';label.classList.remove('hidden')}
+  throw threeLoadError||new Error('Three.js tidak tersedia');
+}
 const $ = (id) => document.getElementById(id);
 const canvasHost = $('gameCanvas');
 const loadingLabel = $('loadingLabel');
@@ -299,17 +313,6 @@ function bindEvents(){
 }
 
 try{
-  loadingLabel.textContent='MENGHUBUNGKAN ENGINE 3D...';
-  const sources=[
-    'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
-    'https://unpkg.com/three@0.170.0/build/three.module.js',
-    'https://esm.sh/three@0.170.0'
-  ];
-  let importError=null;
-  for(const source of sources){
-    try{THREE=await import(source);break}catch(err){importError=err;console.warn('Three.js CDN gagal:',source,err)}
-  }
-  if(!THREE)throw importError||new Error('Semua sumber Three.js gagal dimuat');
   loadingLabel.textContent='MEMBANGUN PULAU HARAPAN...';
   initRenderer();bindEvents();updateHud();animate();
 }catch(err){
