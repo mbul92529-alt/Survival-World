@@ -233,6 +233,9 @@ function bindStartControls(){
     showStory(0);
     tone(440,.12,'sine',.025);
   };
+  // A classic script queues the start request before this ES module finishes loading.
+  window.addEventListener('sw:start-request',beginJourney);
+  if(window.__SW_START_PENDING){window.__SW_START_PENDING=false;beginJourney()}
   const start=$('startBtn');
   start.addEventListener('click',beginJourney);
   start.addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginJourney(e)});
