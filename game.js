@@ -237,6 +237,8 @@ function bindStartControls(){
   window.addEventListener('sw:start-request',beginJourney);
   if(window.__SW_START_PENDING){window.__SW_START_PENDING=false;beginJourney()}
   const start=$('startBtn');
+  // Start immediately on pointerdown so desktop and touch input do not depend on click synthesis.
+  start.addEventListener('pointerdown',beginJourney);
   start.addEventListener('click',beginJourney);
   start.addEventListener('pointerup',e=>{if(e.pointerType==='touch')beginJourney(e)});
   window.addEventListener('keydown',e=>{
