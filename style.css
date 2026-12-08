@@ -12,3 +12,8 @@
 .story-card p:not(.story-kicker){font-size:14px;line-height:1.8;color:#d6dfd2;min-height:54px;margin:14px 0 22px}
 .story-next{border:1px solid #c4d17c;background:#aeba70;color:#11170f;padding:12px 22px;font:800 12px 'Barlow Condensed';letter-spacing:2px;cursor:pointer}
 @media(max-width:700px){.story-card{padding:22px 20px}.story-card p:not(.story-kicker){font-size:12px}}
+
+/* FIX: pastikan layar awal dan tombol mulai menerima input mouse/touch */
+#startScreen{z-index:99999;pointer-events:auto;isolation:isolate}
+#startScreen .start-card,#startScreen .start-actions,#startScreen button{position:relative;z-index:100000;pointer-events:auto}
+#startScreen button{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
