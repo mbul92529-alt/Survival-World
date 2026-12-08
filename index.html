@@ -81,13 +81,16 @@
     (function(){
       var start = document.getElementById('startBtn');
       if (!start) return;
-      start.addEventListener('click', function(event){
+      function queueStart(event){
         event.preventDefault();
         window.__SW_START_PENDING = true;
         window.dispatchEvent(new Event('sw:start-request'));
-      }, true);
+      }
+      // Capture the press before the 3D module finishes loading.
+      start.addEventListener('pointerdown', queueStart, true);
+      start.addEventListener('click', queueStart, true);
     })();
   </script>
-  <script type="module" src="game.js?v=sw-start-queue-97b369a"></script>
+  <script type="module" src="game.js?v=start-pointer-fix-20261208"></script>
 </body>
 </html>
