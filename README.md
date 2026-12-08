@@ -1,52 +1,31 @@
-# SURVIVAL WORLD: THE LAST HOPE
+# SURVIVAL WORLD — MBUL & LILA EDITION
 
-Browser-based 3D third-person survival-horror game starring Mbul and Lila.
+Game survival-horror 2D berbasis HTML Canvas, tanpa build step dan tanpa backend.
 
-## Play
-- Open the published GitHub Pages URL in a modern browser.
-- Internet access is required because Three.js is loaded from jsDelivr CDN.
-- WebGL must be enabled.
-- For the best mobile experience, rotate the phone to landscape.
+## Cara menjalankan
+- Buka `index.html` langsung di browser, atau unggah seluruh isi folder ini ke root branch `main` GitHub Pages.
+- Pastikan `index.html`, `style.css`, dan `game.js` berada sejajar di root repository.
 
-## Deploy to GitHub Pages
-1. Extract this ZIP.
-2. Upload **the contents** of `Survival-World-main` directly into the repository root. The root must contain `index.html`, `style.css`, and `game.js` (do not leave them nested inside another folder).
-3. In GitHub, open **Settings → Pages**.
-4. Select **Deploy from a branch**, choose branch `main` and folder `/ (root)`, then save.
-5. Wait for deployment and open the Pages URL. If an old version remains, hard-refresh or clear the site cache.
+## Cerita
+Mbul dan Lila berusaha keluar dari sebuah pulau yang dilanda wabah. Mereka mencari sinyal radio, menyelidiki desa yang ditinggalkan, menemukan rahasia laboratorium, mengaktifkan pangkalan, menyalakan mercusuar, lalu menuju dermaga evakuasi. Dialog cerita muncul pada awal permainan dan setelah tiap misi.
 
-## Controls
-### Laptop / PC
-- WASD / Arrow keys: move
-- Shift: sprint
-- Mouse: rotate camera / aim
-- Left click: fire (first click may lock the mouse; click again to fire)
-- R: reload
-- 1 / 2 / 3: switch weapon
-- H: use medkit
-- E: interact / activate objective / revive Lila
-- Esc: pause
+## Fitur
+- Mbul sebagai karakter utama dan Lila sebagai partner AI.
+- Lila mengikuti Mbul dan otomatis membantu menyerang zombie.
+- Tiga tipe infected: walker, runner, dan brute, dengan kecepatan, ketahanan, dan tampilan berbeda.
+- Dialog cerita per bab dan epilog.
+- Senjata pistol, shotgun, rifle, amunisi, medkit, stamina, minimap, dan peta pulau.
 
-### Phone / tablet
-- Left virtual joystick: move
-- Drag the open game area on the right: rotate camera
-- FIRE: shoot (hold for repeated fire)
-- RUN: sprint (hold)
-- RELOAD: reload
-- INTERACT: collect supplies / activate objective / revive Lila
-- MED: use medkit
-- NEXT GUN: switch weapon
-- PAUSE: pause the game
+## Kontrol desktop
+- WASD / tombol panah: bergerak
+- Mouse: arah bidik
+- Klik kiri / Spasi: menembak
+- Shift: berlari
+- R: isi ulang
+- 1–3: ganti senjata
+- E: ambil item / menolong Lila
+- H: gunakan medkit
+- M: buka/tutup peta
 
-## Gameplay
-- Six story objectives across Pulau Harapan.
-- Mbul and Lila, with Lila following and assisting in combat.
-- Walker, runner, and brute zombie types.
-- Pistol, shotgun, and rifle; ammo, medkits, health, and stamina.
-- Pickups, minimap, mission markers, story scenes, and game-over / completion screens.
-
-## Performance and limitations
-- Mobile devices use a lower rendering pixel ratio and disable real-time shadows to improve frame rate and reduce heat.
-- Visuals are stylized low-poly 3D made from procedural geometry, not photorealistic scanned assets.
-- This is a client-side browser game; it does not include online multiplayer or cloud saves.
-- If the screen stays blank, check the browser console, WebGL support, and internet access to the Three.js CDN.
+## Catatan
+Semua visual karakter dan infected digambar secara prosedural menggunakan Canvas. Gaya visualnya terinspirasi survival-horror klasik, bukan aset atau model resmi dari Resident Evil.

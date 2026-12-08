@@ -3,94 +3,69 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <meta name="theme-color" content="#090d0c">
-  <meta name="description" content="SURVIVAL WORLD: THE LAST HOPE — game survival horror 3D tentang perjalanan Mbul dan Lila.">
-  <title>SURVIVAL WORLD: THE LAST HOPE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#101713">
+  <title>SURVIVAL WORLD: OUTBREAK</title>
   <link rel="stylesheet" href="style.css">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}
-  </script>
 </head>
 <body>
+  <div id="startScreen" class="overlay">
+    <div class="start-card">
+      <p class="eyebrow">A SURVIVAL HORROR EXPERIENCE</p>
+      <h1>SURVIVAL WORLD<br><span>OUTBREAK</span></h1>
+      <p class="intro">Mbul dan Lila terjebak di pulau yang terinfeksi. Cari persediaan, lindungi partner-mu, dan capai titik evakuasi bersama.</p>
+      <div class="start-actions">
+        <button id="startBtn" class="primary">MULAI PERMAINAN</button>
+        <button id="soundBtn" class="secondary">SUARA: AKTIF</button>
+      </div>
+      <small>Game akan meminta interaksi pertama sebelum audio dapat diputar oleh browser.</small>
+    </div>
+  </div>
+
   <main id="gameShell">
-    <div id="gameCanvas" aria-label="Permainan Survival World 3D"></div>
-    <div class="film-grain"></div><div class="vignette"></div>
-
-    <section id="startScreen" class="screen-layer">
-      <div class="start-panel">
-        <div class="brandline"><span class="brand-mark">SW</span><span>AN ORIGINAL SURVIVAL HORROR</span></div>
-        <p class="eyebrow">A STORY OF SURVIVAL, TRUST & HOPE</p>
-        <h1>SURVIVAL<br><em>WORLD</em></h1>
-        <div class="subtitle">THE LAST HOPE</div>
-        <p class="intro">Sebuah wabah mengubah Pulau Harapan menjadi zona karantina. Mbul dan Lila harus menembus kota mati, menemukan sumber infeksi, dan mencapai evakuasi — bersama-sama.</p>
-        <div class="start-meta"><span>THIRD-PERSON SURVIVAL</span><span>•</span><span>3D WEB GAME</span><span>•</span><span>CHAPTER 01</span></div>
-        <button id="startBtn" class="primary-btn">MULAI PERJALANAN <b>→</b></button>
-        <p class="small-note">Bisa dimainkan di laptop, tablet, dan HP. Di HP, gunakan posisi landscape untuk kontrol lebih nyaman.</p>
-      </div>
-      <div class="start-side"><div class="side-line"></div><p>ISLAND QUARANTINE ZONE</p><strong>DAY 01<br>06:17 AM</strong><span>NO SIGNAL · NO RESCUE</span></div>
-    </section>
-
+    <canvas id="game" aria-label="Area permainan"></canvas>
+    <div class="vignette"></div>
     <header class="hud-top">
-      <div class="hud-brand"><b>SW</b><span>THE LAST HOPE</span></div>
-      <div class="mission-hud"><small>OBJECTIVE</small><strong id="missionText">Cari pos radio darurat</strong></div>
-      <div class="day-hud"><span>DAY <b>01</b></span><i></i><span id="clock">06:17 AM</span></div>
+      <div class="brand">SW <span>OUTBREAK</span></div>
+      <div class="mission"><small>MISI AKTIF</small><strong id="missionText">Temukan Pos Darurat Barat</strong></div>
+      <div class="day">HARI <b id="dayNum">01</b> <span id="clock">06:00</span></div>
     </header>
-
-    <aside class="hud-left">
-      <div class="character-card"><div class="portrait portrait-mbul">M</div><div class="stat-content"><div class="stat-label"><b>MBUL</b><span>FIELD SURVIVOR</span></div><div class="health-track"><i id="healthBar"></i></div><div class="stat-value"><span>HEALTH</span><b id="healthNum">100</b></div></div></div>
-      <div class="character-card partner-card"><div class="portrait portrait-lila">L</div><div class="stat-content"><div class="stat-label"><b>LILA</b><span>PARTNER · AI</span></div><div class="health-track lila-track"><i id="lilaHealthBar"></i></div><div class="stat-value"><span>HEALTH</span><b id="lilaHealthNum">100</b></div></div></div>
-      <div class="stamina-wrap"><div><span>STAMINA</span><b id="staminaNum">100</b></div><div class="stamina-track"><i id="staminaBar"></i></div></div>
-      <div class="weapon-panel"><small>EQUIPPED WEAPON</small><strong id="weaponName">M9 SERVICE PISTOL</strong><div class="ammo-line"><b id="ammoNow">12</b><span>/</span><span id="ammoReserve">48</span><small>AMMO</small></div><div class="weapon-tip" id="weaponHint">R — RELOAD</div></div>
-    </aside>
-
-    <aside class="hud-right"><div class="map-heading"><span>FIELD MAP</span><b>LIVE</b></div><canvas id="minimap" width="190" height="145"></canvas><div class="map-legend"><i class="dot-player"></i> YOU <i class="dot-partner"></i> LILA <i class="dot-objective"></i> OBJECTIVE</div><div id="objectiveHint" class="objective-hint">Ikuti penanda kuning menuju pos radio.</div></aside>
-
-    <div class="crosshair"><i></i><b></b></div>
-    <div id="toast" class="toast"></div>
-
-    <section id="storyPanel" class="story-overlay hidden" aria-live="polite">
-      <div class="story-box"><div class="story-topline"><span>THE LAST HOPE</span><span id="storyChapter">PROLOG</span></div><div class="story-speaker" id="storySpeaker">MBUL</div><p id="storyText">Kita harus bertahan hidup.</p><button id="storyNext" class="story-next">LANJUT <b>→</b></button></div>
+    <section class="hud-left">
+      <div class="stat"><span>KESEHATAN</span><div class="bar"><i id="healthBar"></i></div><b id="healthNum">100</b></div>
+      <div class="stat"><span>STAMINA</span><div class="bar stamina"><i id="staminaBar"></i></div><b id="staminaNum">100</b></div>
+      <div class="stat partner-stat"><span>PARTNER · LILA</span><div class="bar lila"><i id="lilaHealthBar"></i></div><b id="lilaHealthNum">100</b></div>
+      <div class="ammo-box"><small>SENJATA</small><strong id="weaponName">PISTOL M9</strong><div><b id="ammoNow">12</b><span> / </span><span id="ammoReserve">48</span></div><small id="weaponHint">R untuk isi ulang</small></div>
     </section>
-
-    <section id="pausePanel" class="pause-overlay hidden"><div class="pause-box"><p>FIELD PAUSED</p><h2>JEDA PERMAINAN</h2><button id="resumeBtn" class="primary-btn">LANJUTKAN</button><button id="restartBtn" class="ghost-btn">ULANG DARI AWAL</button></div></section>
-    <section id="gameOverPanel" class="pause-overlay hidden"><div class="pause-box"><p>MISSION FAILED</p><h2>MBUL TUMBANG</h2><p class="pause-copy">Perjalanan belum berakhir. Coba lagi dan tetap lindungi Lila.</p><button id="retryBtn" class="primary-btn">COBA LAGI</button></div></section>
-    <section id="completePanel" class="pause-overlay hidden"><div class="pause-box"><p>CHAPTER COMPLETE</p><h2>THE LAST HOPE</h2><p class="pause-copy">Mbul dan Lila berhasil mencapai titik evakuasi. Namun sinyal terakhir mengungkap sesuatu yang lebih besar...</p><button id="playAgainBtn" class="primary-btn">MAIN LAGI</button></div></section>
-
-    <footer class="hud-bottom"><div class="weapon-slots"><button class="weapon-slot active" data-weapon="0"><b>1</b><span>PISTOL</span></button><button class="weapon-slot" data-weapon="1"><b>2</b><span>SHOTGUN</span></button><button class="weapon-slot" data-weapon="2"><b>3</b><span>RIFLE</span></button><button id="medkitBtn" class="weapon-slot med-slot"><b>H</b><span>MEDKIT <i id="medkitCount">1</i></span></button></div><div class="controls-line">WASD MOVE <i>·</i> SHIFT SPRINT <i>·</i> MOUSE AIM / FIRE <i>·</i> R RELOAD <i>·</i> E INTERACT <i>·</i> ESC PAUSE</div></footer>
-
-    <div id="interactPrompt" class="interact-prompt hidden">[ E ] <span>INTERACT</span></div>
-    <div id="loadingLabel" class="loading-label">MEMUAT PULAU HARAPAN...</div>
-
-
-    <div id="mobileControls" aria-label="Kontrol permainan layar sentuh">
-      <div id="movePad" class="move-pad"><div class="move-ring"></div><div id="moveStick" class="move-stick"></div><span class="pad-label">MOVE</span></div>
-      <div class="mobile-actions">
-        <button id="touchPause" class="touch-btn">PAUSE</button><button id="touchInteract" class="touch-btn touch-interact">INTERACT</button>
-        <button id="touchFire" class="touch-btn touch-fire">FIRE</button>
-        <div class="touch-row"><button id="touchReload" class="touch-btn">RELOAD</button><button id="touchSprint" class="touch-btn">RUN</button></div>
-        <div class="touch-row"><button id="touchMed" class="touch-btn">MED</button><button id="touchSwitch" class="touch-btn">NEXT GUN</button></div>
+    <section class="hud-right">
+      <div class="map-title">PETA PULAU <span>• LIVE</span></div>
+      <canvas id="minimap" width="180" height="132"></canvas>
+      <div class="objective" id="objectiveText">Ikuti penanda kuning di peta.</div>
+    </section>
+    <div id="toast" class="toast"></div>
+    <section id="storyPanel" class="story-panel hidden" aria-live="polite">
+      <div class="story-card">
+        <p class="story-kicker">SURVIVAL WORLD · THE MBUL & LILA STORY</p>
+        <h2 id="storyChapter">PROLOG</h2>
+        <strong id="storySpeaker">MBUL</strong>
+        <p id="storyText">Kita harus bertahan hidup.</p>
+        <button id="storyNext" class="story-next">LANJUT</button>
       </div>
-      <div class="touch-camera-hint">GESER AREA KANAN UNTUK MENGARAHKAN KAMERA</div>
+    </section>
+    <div class="crosshair" id="crosshair">+</div>
+    <footer class="hud-bottom">
+      <div class="quickbar">
+        <button data-weapon="0" class="slot active"><b>1</b><span>PISTOL</span></button>
+        <button data-weapon="1" class="slot"><b>2</b><span>SHOTGUN</span></button>
+        <button data-weapon="2" class="slot"><b>3</b><span>RIFLE</span></button>
+        <button id="medkitBtn" class="slot"><b>H</b><span>MEDKIT <i id="medkitCount">1</i></span></button>
+      </div>
+      <div class="controls">WASD gerak · Mouse bidik/tembak · Klik kiri tembak · R reload · Shift lari · E ambil / tolong Lila · M peta · H medkit</div>
+    </footer>
+    <div id="bigMap" class="map-overlay hidden"><div class="map-head">PETA PULAU <button id="closeMap">TUTUP (M)</button></div><canvas id="worldMap" width="900" height="620"></canvas><p>Ikuti ikon kuning untuk mencapai tujuan misi berikutnya.</p></div>
+    <div class="mobile-controls">
+      <div id="stick" class="stick"><div id="stickKnob"></div></div>
+      <div class="mobile-actions"><button id="mobileFire">TEMBAK</button><button id="mobileReload">ISI</button><button id="mobileUse">AMBIL</button></div>
     </div>
   </main>
-  <script>
-    // Capture early clicks even while the 3D ES module is still loading.
-    (function(){
-      var start = document.getElementById('startBtn');
-      if (!start) return;
-      function queueStart(event){
-        event.preventDefault();
-        window.__SW_START_PENDING = true;
-        window.dispatchEvent(new Event('sw:start-request'));
-      }
-      // Capture the press before the 3D module finishes loading.
-      start.addEventListener('pointerdown', queueStart, true);
-      start.addEventListener('click', queueStart, true);
-    })();
-  </script>
-  <script type="module" src="game.js?v=start-pointer-fix-20261208"></script>
+  <script src="game.js"></script>
 </body>
 </html>
